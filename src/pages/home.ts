@@ -72,28 +72,28 @@ ${marquee(['Plain furniture', 4, 'for', 9, 'everyday homes', 14, 'made', 20, 'in
     .join('')}
 </section>
 
-<section class="measure" data-measure aria-label="How we measure a chair">
+<section class="measure" data-measure aria-label="The Eik table and chairs, measured">
   <div class="measure__pin">
     <div class="measure__cols wrap g4" aria-hidden="true">${[1, 2, 3, 4]
       .map((n) => `<div class="mcol"><i class="mcol__fill"></i><span class="mono mcol__n">0${n}</span></div>`)
       .join('')}</div>
     <ol class="measure__steps small" aria-hidden="true">
-      <li class="is-on">Seat height</li><li>Seat depth</li><li>Width</li><li>Weight</li>
+      <li class="is-on">Length</li><li>Width</li><li>Seat height</li><li>Seats</li>
     </ol>
-    <div class="three measure__chair" data-model="chair" data-manual data-opts='{"rotY":-0.7,"follow":0.4,"zoom":1.0,"spot":true,"noFloor":true}'></div>
+    <div class="three measure__chair" data-model="table" data-manual data-opts='{"rotY":-0.7,"follow":0.3,"zoom":0.8,"spot":true,"noFloor":true,"file":"table-set.glb"}'></div>
     <div class="measure__words wrap" aria-hidden="true">
       ${[
+        ['140 cm', 'Length'],
+        ['80 cm', 'Width'],
         ['45 cm', 'Seat height'],
-        ['52 cm', 'Seat depth'],
-        ['46 cm', 'Width'],
-        ['4.2 kg', 'Weight'],
+        ['4 people', 'Seats'],
       ]
         .map(
           ([a, b]) => `<div class="mw"><span class="h-xl upper mw__l"><span>${a}</span></span><span class="h-xl upper mw__r"><span>${b}</span></span></div>`,
         )
         .join('')}
     </div>
-    <p class="sr">The Ask chair: seat height 45 cm, seat depth 52 cm, width 46 cm, weight 4.2 kg.</p>
+    <p class="sr">The Eik table and chairs: table 140 by 80 cm, seat height 45 cm, seats four people.</p>
   </div>
 </section>
 
@@ -233,11 +233,13 @@ function measureScene(root: HTMLElement) {
   const nums = qsa('.mcol__n', sec);
   const pairs = qsa('.mw', sec);
   const steps = qsa('.measure__steps li', sec);
-  const chair = qs('.measure__chair', sec) as HTMLElement & { _intro?: () => void };
+  const chair = qs('.measure__chair', sec) as HTMLElement & { _intro?: () => void; _setScroll?: (v: number) => void };
 
+  const turn = (p: number) => chair._setScroll?.(p * Math.PI * 2);
   if (env.reduced || !env.desktop) {
     sec.classList.add('is-static');
     chair._intro?.();
+    if (!env.reduced) ScrollTrigger.create({ trigger: sec, start: 'top bottom', end: 'bottom top', onUpdate: (st) => turn(st.progress) });
     return;
   }
   gsap.set(qsa('.mw span span', sec), { yPercent: 105 });
@@ -251,6 +253,7 @@ function measureScene(root: HTMLElement) {
       scrub: 0.8,
       onEnter: () => chair._intro?.(),
       onUpdate: (st) => {
+        turn(st.progress);
         const i = Math.min(3, Math.floor(st.progress * 4.2 - 0.2));
         steps.forEach((s, k) => s.classList.toggle('is-on', k === Math.max(0, i)));
       },

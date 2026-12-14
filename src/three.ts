@@ -147,6 +147,7 @@ export interface ModelOpts {
   scroll?: number; // extra turn across the host's scroll range
   zoomM?: number; // camera distance on phones
   spot?: boolean; // bright, concentrated studio light
+  file?: string; // a model in public/models/ for this spot only
   noFloor?: boolean; // no contact shadow under the model
   drag?: boolean; // turn by dragging
   zoom?: number;
@@ -236,7 +237,7 @@ export function mountModel(host: HTMLElement, kind: Kind, o: ModelOpts = {}) {
     cam.position.set(0, size.y * 0.55 + dist * 0.28, dist);
     cam.lookAt(0, size.y * 0.42, 0);
   };
-  const file = MODEL_FILES[kind];
+  const file = o.file ?? MODEL_FILES[kind];
   if (file) {
     // real model: nothing shows until it arrives; the low-poly stand-in only if loading fails
     const loader = new GLTFLoader();
@@ -339,6 +340,8 @@ export function mountModel(host: HTMLElement, kind: Kind, o: ModelOpts = {}) {
     gsap.fromTo(renderer.domElement, { opacity: 0 }, { opacity: 1, duration: 0.8, delay: o.introDelay ?? 0 });
   };
 
+  // let a scroll scene drive the turn directly
+  (host as HTMLElement & { _setScroll?: (v: number) => void })._setScroll = (v) => (state.scroll = v);
   return { intro, state, pivot, renderer };
 }
 

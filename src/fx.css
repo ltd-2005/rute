@@ -32,7 +32,7 @@ strong, b { font-weight: 640; }
 i, em, cite, address, dfn, var { font-style: normal; }
 .h-xl strong, .h-l strong, .h-xxl strong { font-weight: 620; }
 
-/* ---------- Textures: woven cloth, grain, halftone ---------- */
+/* ---------- Textures: woven cloth and halftone ---------- */
 html {
   background-color: var(--bg);
   background-image:
@@ -41,15 +41,6 @@ html {
 }
 body { background: transparent; }
 .foot { background: transparent; overflow-x: clip; }
-.grain {
-  position: fixed; inset: -50%; z-index: 90; pointer-events: none;
-  background-image: var(--grain); background-size: 180px 180px; opacity: 0.55;
-  animation: grain 0.9s steps(5) infinite;
-}
-@keyframes grain {
-  0% { transform: translate(0, 0); } 20% { transform: translate(-3%, 2%); } 40% { transform: translate(2%, -4%); }
-  60% { transform: translate(-4%, -1%); } 80% { transform: translate(3%, 3%); } 100% { transform: translate(0, 0); }
-}
 /* picnic cloth: faint oak gingham on a few sections */
 .cloth {
   background-image:

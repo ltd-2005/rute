@@ -80,7 +80,7 @@ ${marquee(['Plain furniture', 4, 'for', 9, 'everyday homes', 14, 'made', 20, 'in
     <ol class="measure__steps small" aria-hidden="true">
       <li class="is-on">Length</li><li>Width</li><li>Seat height</li><li>Seats</li>
     </ol>
-    <div class="three measure__chair" data-model="table" data-manual data-opts='{"rotY":-0.7,"follow":0.3,"zoom":0.8,"spot":true,"noFloor":true,"file":"table-set.glb"}'></div>
+    <div class="three measure__chair" data-model="table" data-manual data-opts='{"rotY":-0.7,"follow":0.3,"zoom":1.02,"spot":true,"noFloor":true,"file":"table-set.glb"}'></div>
     <div class="measure__words wrap" aria-hidden="true">
       ${[
         ['140 cm', 'Length'],

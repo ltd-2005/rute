@@ -331,8 +331,11 @@ export function mountModel(host: HTMLElement, kind: Kind, o: ModelOpts = {}) {
   gsap.ticker.add(tick);
 
   // Entrance
+  let played = false;
   const intro = () => {
-    if (env.reduced || o.intro === 'none') return;
+    // plays once: scrolling back and forth never hides or re-drops the model
+    if (played || env.reduced || o.intro === 'none') return;
+    played = true;
     const fromY = o.intro === 'rise' ? -0.6 : 0.9;
     gsap.fromTo(pivot.position, { y: fromY }, { y: 0, duration: 1.8, ease: 'expo.out', delay: o.introDelay ?? 0 });
     gsap.fromTo(pivot.scale, { x: 0.82, y: 0.82, z: 0.82 }, { x: 1, y: 1, z: 1, duration: 1.8, ease: 'expo.out', delay: o.introDelay ?? 0 });

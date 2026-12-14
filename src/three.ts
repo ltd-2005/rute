@@ -300,18 +300,33 @@ export function mountModel(host: HTMLElement, kind: Kind, o: ModelOpts = {}) {
     });
   }
 
+  // Resizing a canvas wipes it, so only resize when the size really changes and
+  // draw again straight away: otherwise a pin starting or ending shows one empty frame.
+  let cw = 0, ch = 0;
+  const draw = () => renderer.render(scene, cam);
   const resize = () => {
-    const w = host.clientWidth || 1;
-    const h = host.clientHeight || 1;
+    const w = Math.max(1, Math.round(host.clientWidth));
+    const h = Math.max(1, Math.round(host.clientHeight));
+    if (w === cw && h === ch) return;
+    cw = w;
+    ch = h;
     renderer.setSize(w, h, false);
     cam.aspect = w / h;
     cam.updateProjectionMatrix();
+    draw();
   };
   new ResizeObserver(resize).observe(host);
   resize();
 
+  // keep rendering well before and after the model is on screen
   let visible = true;
-  new IntersectionObserver((en) => (visible = en[0].isIntersecting), { rootMargin: '100px' }).observe(host);
+  new IntersectionObserver(
+    (en) => {
+      visible = en[0].isIntersecting;
+      if (visible) draw();
+    },
+    { rootMargin: '60% 0px 60% 0px' },
+  ).observe(host);
 
   let last = performance.now();
   const follow = env.reduced ? 0 : o.follow ?? 0.45;
@@ -326,7 +341,7 @@ export function mountModel(host: HTMLElement, kind: Kind, o: ModelOpts = {}) {
     cur.rx += (state.rx + state.py * follow * 0.25 - cur.rx) * k;
     pivot.rotation.y = cur.ry;
     pivot.rotation.x = cur.rx;
-    renderer.render(scene, cam);
+    draw();
   };
   gsap.ticker.add(tick);
 

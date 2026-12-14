@@ -27,7 +27,7 @@ export const story: Page = {
   render: () => `
 ${pageHead({
   title: 'Since 2009',
-  intro: 'RUTE started in a boat shed on the Lysvik harbour with two people, one table saw and a waiting list of eleven neighbours.',
+  intro: 'RUTE started in a boat shed on the Lysvik harbour with two people, one table saw and <strong class="hl">a waiting list of eleven neighbours.</strong>',
   side: 'Ingrid Aasheim and Tor Brekke still run the workshop. There are 26 of us now.',
   img: 32,
 })}
@@ -64,7 +64,7 @@ ${pageHead({
 </section>
 <section class="section wrap">${numbersRow()}</section>
 <section class="section wrap g4 statement">
-  <p class="c14 h-xl" data-scrub>${quotes[1].q}</p>
+  <p class="c14 h-xl" data-lines data-slow>${quotes[1].q}</p>
   <p class="c4 small mute" data-lines>${quotes[1].who}</p>
 </section>
 ${nextPage('Workshop', 'workshop.html')}`,
@@ -106,7 +106,7 @@ export const workshop: Page = {
 <section class="phead wrap" data-phead>
   <h1 class="phead__title" data-chars data-manual>Workshop</h1>
   <div class="g4 phead__row">
-    <p class="c12 lead" data-lines data-manual>Every piece is cut, joined and oiled in one building on Kaivegen, two minutes from the water.</p>
+    <p class="c12 lead" data-lines data-manual>Every piece is cut, joined and oiled <strong>in one building</strong> on Kaivegen, two minutes from the water.</p>
     <p class="c4 small" data-lines data-manual>Open for visits on the first Saturday of the month, 11:00-14:00.</p>
   </div>
   <div class="three phead__three" data-model="stool" data-manual data-opts='{"rotY":0.4,"follow":0.8,"zoom":1.4,"autoSpin":0.15}'></div>
@@ -217,7 +217,7 @@ ${pageHead({
   ratio: '21/9',
 })}
 <section class="section wrap g4 statement">
-  <p class="c14 h-xl" data-scrub>The most sustainable chair is the one you never have to replace. So we build for the second owner, and the third.</p>
+  <p class="c14 h-xl" data-lines data-slow>The most sustainable chair is <strong class="hl">the one you never have to replace.</strong> So we build for the second owner, and the third.</p>
 </section>
 <section class="section wrap">${numbersRow()}</section>
 <section class="section wrap src" aria-label="Where materials come from">
@@ -235,13 +235,13 @@ ${pageHead({
   <div class="c12">${ph(45, { r: 'down', par: 0.1 })}</div>
   <div class="c34 split__t">
     <h2 class="h-l" data-lines>Offcuts become stools, then firewood, then heat for the workshop.</h2>
-    <p class="text-col" data-fade>Pieces longer than 30 cm go to the Bjørk stool line. Shorter ones are sorted for the wood boiler that heats the building from October to April. Sawdust goes to a farm on Havøy for bedding.</p>
+    <p class="text-col" data-fade>Pieces longer than 30 cm go to the Bjørk stool line. Shorter ones are sorted for the wood boiler that heats the building from October to April. <strong>Sawdust goes to a farm on Havøy for bedding.</strong></p>
   </div>
 </section>
 <section class="section wrap g4 split split--r">
   <div class="c12 split__t">
     <h2 class="h-l" data-lines>140 sheep, one farmer, and covers you can wash.</h2>
-    <p class="text-col" data-fade>Sigrun Lid keeps the Havøy flock on the hills above the old dairy. The wool is scoured and spun in Fjellheim and woven into a heavy twill that takes a 30 degree wash.</p>
+    <p class="text-col" data-fade>Sigrun Lid keeps the Havøy flock on the hills above the old dairy. The wool is scoured and spun in Fjellheim and woven into a heavy twill that <strong class="hl">takes a 30 degree wash.</strong></p>
   </div>
   <div class="c34">${ph(46, { r: 'left', par: 0.1 })}</div>
 </section>

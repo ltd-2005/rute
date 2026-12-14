@@ -176,11 +176,11 @@ export interface Story {
 }
 
 export const stories: Story[] = [
-  { n: '01', title: 'One oak, eleven tables', dek: 'A storm took down a 180-year-old oak near Vossestrand. We bought the whole tree.', date: '28 Nov 2026', read: '7 min', img: 25 },
-  { n: '02', title: 'Tuesdays at the repair bench', dek: 'Every Tuesday, Tor fixes chairs people bring back. Some are ours from 2010.', date: '9 Nov 2026', read: '5 min', img: 26 },
-  { n: '03', title: 'Wool from the Havøy flock', dek: 'Our sofa covers start with 140 sheep and a farmer called Sigrun Lid.', date: '17 Oct 2026', read: '6 min', img: 27 },
-  { n: '04', title: '38 square metres in Fjellheim', dek: 'How a nurse and a teacher furnished a one-bedroom flat with nine pieces.', date: '2 Oct 2026', read: '4 min', img: 28 },
-  { n: '05', title: 'Lamps for the dark half', dek: 'From October to March, Lysvik gets about six hours of daylight. Here is how we light rooms for it.', date: '12 Sep 2026', read: '5 min', img: 29 },
+  { n: '01', title: 'One oak, eleven tables', dek: 'A storm took down a 180-year-old oak near Vossestrand. <strong>We bought the whole tree.</strong>', date: '28 Nov 2026', read: '7 min', img: 25 },
+  { n: '02', title: 'Tuesdays at the repair bench', dek: 'Every Tuesday, Tor fixes chairs people bring back. Some are <strong>ours from 2010.</strong>', date: '9 Nov 2026', read: '5 min', img: 26 },
+  { n: '03', title: 'Wool from the Havøy flock', dek: 'Our sofa covers start with <strong>140 sheep</strong> and a farmer called Sigrun Lid.', date: '17 Oct 2026', read: '6 min', img: 27 },
+  { n: '04', title: '38 square metres in Fjellheim', dek: 'How a nurse and a teacher furnished a one-bedroom flat with <strong>nine pieces.</strong>', date: '2 Oct 2026', read: '4 min', img: 28 },
+  { n: '05', title: 'Lamps for the dark half', dek: 'From October to March, Lysvik gets about <strong>six hours of daylight</strong>. Here is how we light rooms for it.', date: '12 Sep 2026', read: '5 min', img: 29 },
   { n: '06', title: 'The chair that took four years', dek: 'Ingrid drew the Ask chair in 2013. It reached the shop floor in 2017. What changed.', date: '20 Aug 2026', read: '8 min', img: 30 },
 ];
 
@@ -228,14 +228,14 @@ export const numbers = [
 ];
 
 export const quotes = [
-  { q: 'We bought the Eik table when our first child was born. She is fourteen now and does her homework on it.', who: 'Marit Hovland, Fjellheim' },
-  { q: 'Tor fixed a chair leg I broke standing on it to change a bulb. He did not even sigh.', who: 'Even Sæther, Lysvik' },
-  { q: 'The sofa cover went in the wash after a party. It came out fine. So did we, mostly.', who: 'Aud and Kristoffer Nes, Havøy' },
+  { q: 'We bought the Eik table when our first child was born. <strong>She is fourteen now and does her homework on it.</strong>', who: 'Marit Hovland, Fjellheim' },
+  { q: 'Tor fixed a chair leg I broke standing on it to change a bulb. <strong class="hl">He did not even sigh.</strong>', who: 'Even Sæther, Lysvik' },
+  { q: 'The sofa cover went in the wash after a party. <strong>It came out fine.</strong> So did we, mostly.', who: 'Aud and Kristoffer Nes, Havøy' },
 ];
 
 export const faq = [
   { q: 'How long does delivery take?', a: 'Items in stock arrive in 5-10 working days. Made-to-order pieces take 6-8 weeks, and we tell you the week when you order.' },
   { q: 'Can I see a piece before I buy it?', a: 'Yes. All three showrooms carry the full range of chairs and sofas. Tables and wardrobes are shown in at least two sizes.' },
-  { q: 'What does the ten-year repair cover?', a: 'Joints, seats, drawers, hinges and the finish. It does not cover burns or damage from moving it yourself, but we will still quote a fair price.' },
-  { q: 'Do you buy back old RUTE furniture?', a: 'We take back any RUTE piece, repair it and sell it in the Havøy showroom. You get a credit of 30% of what you paid.' },
+  { q: 'What does the ten-year repair cover?', a: '<strong>Joints, seats, drawers, hinges and the finish.</strong> It does not cover burns or damage from moving it yourself, but we will still quote a fair price.' },
+  { q: 'Do you buy back old RUTE furniture?', a: 'We take back any RUTE piece, repair it and sell it in the Havøy showroom. You get <strong>a credit of 30%</strong> of what you paid.' },
 ];

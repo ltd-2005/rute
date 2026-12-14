@@ -172,15 +172,21 @@ export function mountModel(host: HTMLElement, kind: Kind, o: ModelOpts = {}) {
   rim.position.set(-4, 2, -3);
   scene.add(rim);
 
-  // Soft contact shadow
+  // Contact shadow
   const sh = document.createElement('canvas');
   sh.width = sh.height = 128;
   const sx = sh.getContext('2d')!;
-  const gr = sx.createRadialGradient(64, 64, 4, 64, 64, 64);
-  gr.addColorStop(0, 'rgba(0,0,0,0.42)');
-  gr.addColorStop(1, 'rgba(0,0,0,0)');
-  sx.fillStyle = gr;
-  sx.fillRect(0, 0, 128, 128);
+  // halftone shadow: hard-edged dots that shrink toward the rim, no blur
+  sx.fillStyle = 'rgba(28,28,26,0.5)';
+  for (let y = 2; y < 128; y += 5) {
+    for (let x = (y / 5) % 2 ? 4.5 : 2; x < 128; x += 5) {
+      const r = Math.hypot(x - 64, y - 64) / 64;
+      if (r >= 1) continue;
+      sx.beginPath();
+      sx.arc(x, y, 2.3 * Math.sqrt(1 - r), 0, Math.PI * 2);
+      sx.fill();
+    }
+  }
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sh), transparent: true, depthWrite: false }));
   shadow.rotation.x = -Math.PI / 2;
   shadow.position.y = 0.002;

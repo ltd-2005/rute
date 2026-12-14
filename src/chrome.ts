@@ -1,5 +1,5 @@
 import { brand, menu, nav, showrooms } from './data';
-import { link } from './lib';
+import { link, btn, BASE } from './lib';
 
 // RUTE logotype on a 23 x 7 module grid. Each rect: [x, y, w, h] in modules.
 export const LOGO_W = 23;
@@ -62,6 +62,22 @@ export function chrome(pageWord: string): { before: string; after: string } {
 
   const after = `
 <footer class="foot" id="footer">
+  <div class="fst" data-fst>
+    <div class="fst__frame">
+      <div class="fst__img" data-px="16"><img src="${BASE}images/img-44.jpg" alt="Birch and spruce forest above Lysvik" loading="lazy" decoding="async"></div>
+      <div class="fst__ht" aria-hidden="true"></div>
+      <div class="fst__slats" aria-hidden="true">${Array.from({ length: 9 }, () => '<i></i>').join('')}</div>
+    </div>
+    <p class="fst__w fst__w1" aria-hidden="true">Come and</p>
+    <p class="fst__w fst__w2" aria-hidden="true">sit <strong>on it.</strong></p>
+    <p class="sr">Come and sit on it.</p>
+    <div class="fst__info small">
+      <p class="mono">Kaivegen 14<br>5970 Lysvik</p>
+      <p class="mono">Mon-Fri 10:00-18:00<br>Sat 10:00-16:00</p>
+      <p class="mono">Free coffee,<br>free parking</p>
+      ${btn('Plan a visit', { href: 'showrooms.html', cls: 'btn--light' })}
+    </div>
+  </div>
   <div class="foot__info wrap g4 small">
     <div class="c1">
       <p class="mute">Write or call</p>

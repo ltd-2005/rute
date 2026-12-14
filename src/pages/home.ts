@@ -1,3 +1,4 @@
+import { marquee } from '../fx';
 import { collections, products, rooms, stories, showrooms, quotes } from '../data';
 import { ph, btn, link, barRow, qs, qsa } from '../lib';
 import { gsap, ScrollTrigger, Flip, env, SplitText } from '../motion';
@@ -19,18 +20,19 @@ export const home: Page = {
   render() {
     return `
 <section class="hero glow-host" data-hero aria-label="Introduction">
-  <div class="hero__bg">${ph(1, { cls: 'ph--fill', r: 'none', par: 0, eager: true, ripple: false })}<div class="hero__veil"></div></div>
+  <div class="hero__bg"><div class="hero__pan" data-px="-14">${ph(1, { cls: 'ph--fill', r: 'none', par: 0, eager: true, ripple: false })}</div><div class="hero__veil"></div><div class="hero__ht" aria-hidden="true"></div></div>
   <div class="glow"></div>
   <h1 class="hero__word"><span class="sr">RUTE, everyday furniture from Lysvik</span><span class="hero__fit" data-chars data-manual aria-hidden="true">HVERDAG</span></h1>
   <div class="three hero__sofa" data-model="sofa" data-manual data-opts='{"rotY":-0.62,"tiltX":0.08,"follow":0.7,"scroll":1.4,"zoom":1.0}'></div>
   <div class="hero__foot wrap g4">
     <p class="c1 small" data-lines data-manual>RUTE Møbelverksted<br>Lysvik, since 2009</p>
-    <p class="c23 lead hero__lead" data-lines data-manual>Plain furniture for everyday homes, built by 26 people on the west coast and repaired free for ten years.</p>
+    <p class="c23 lead hero__lead" data-lines data-manual>Plain furniture for everyday homes, built by 26 people on the west coast and <strong>repaired free for ten years.</strong></p>
     <div class="c4 hero__cta">${btn('See the collections', { href: 'collections.html', cls: 'btn--light' })}</div>
   </div>
 </section>
 
-<section class="section idx wrap g4" aria-label="Collections index">
+${marquee(['Plain furniture', 4, 'for', 9, 'everyday homes', 14, 'made', 20, 'in Lysvik', 41, 'since 2009', 47], { label: 'RUTE in short', dir: -1, cls: 'mq-s--home' })}
+<section class="section idx wrap g4 cloth" aria-label="Collections index">
   <p class="c1 small" data-lines>RUTE × Lysvik<br>Six collections, 55 pieces</p>
   <p class="c2 small idx__sub" data-lines>Ash, oak, pine and birch,<br>wool from one flock,<br>linen from one mill.</p>
   <ol class="c34 idx__list dim">
@@ -94,7 +96,7 @@ export const home: Page = {
   </div>
 </section>
 
-<section class="fall" data-fall aria-label="Furniture is a tool, and good tools last">
+<section class="fall" data-fall data-dark aria-label="Furniture is a tool, and good tools last">
   <div class="fall__pin wrap">
     <p class="fall__row"><i class="sq"></i><span class="fw">FURNITURE</span></p>
     <p class="fall__row fall__row--r"><span class="fw">IS JUST</span><i class="sq"></i></p>
@@ -135,6 +137,7 @@ export const home: Page = {
   ${journalPreview(stories)}
 </section>
 
+${marquee(['Lysvik', 37, 'Fjellheim', 38, 'Havøy', 39, 'Free coffee', 42, 'Sit on everything', 45, 'Open six days', 3], { label: 'Our showrooms', dark: true, dir: 1 })}
 <section class="section shows wrap glow-host" aria-label="Showrooms">
   <div class="glow"></div>
   <div class="g4 sec-head">
@@ -154,7 +157,7 @@ export const home: Page = {
       .join('')}
   </div>
   <blockquote class="g4 quote">
-    <p class="c24 h-l" data-scrub>“${quotes[0].q}”</p>
+    <p class="c24 h-l" data-lines data-slow>“${quotes[0].q}”</p>
     <footer class="c24 small mute" data-lines>${quotes[0].who}</footer>
   </blockquote>
 </section>`;
@@ -212,6 +215,7 @@ export function playManual(scope: HTMLElement, delay = 0.15) {
           ease: 'expo.out',
           stagger: kind === 'chars' ? 0.035 : 0.08,
           delay: delay + i * 0.12,
+          onComplete: () => self.masks?.forEach((m) => ((m as HTMLElement).style.overflow = 'visible')),
         }),
     });
   });

@@ -14,7 +14,7 @@ const tags = ['Workshop', 'Homes', 'Materials', 'Homes', 'Workshop', 'Materials'
 export const journal: Page = {
   word: 'Journal',
   render: () => `
-${pageHead({ title: 'Journal', intro: 'Notes from the workshop, the forest and the homes our furniture ends up in. A new story most months.', side: 'Written by the people who make the furniture.' })}
+${pageHead({ title: 'Journal', intro: 'Notes from the workshop, the forest and the homes our furniture ends up in. <strong>A new story most months.</strong>', side: 'Written by the people who make the furniture.' })}
 <section class="section wrap feat" aria-label="Latest story">
   <a class="g4 feat__a" href="article.html" data-cursor="Read">
     <div class="c13">${ph(stories[0].img, { ratio: '16/9', r: 'inset', par: 0.12 })}</div>
@@ -78,7 +78,7 @@ export const article: Page = {
 <article class="art">
   <header class="phead wrap" data-phead>
     <h1 class="h-xxl art__title" data-chars data-manual>One oak, eleven tables</h1>
-    <div class="g4 phead__row"><p class="c1 mono mute art__meta" data-lines data-manual>${stories[0].date}<br>${stories[0].read}<br>Words by Ingrid Aasheim</p><p class="c23 lead" data-lines data-manual>${stories[0].dek} It took two years to dry and became eleven tables, four benches and a door.</p></div>
+    <div class="g4 phead__row"><p class="c1 mono mute art__meta" data-lines data-manual>${stories[0].date}<br>${stories[0].read}<br>Words by Ingrid Aasheim</p><p class="c23 lead" data-lines data-manual>${stories[0].dek} It took two years to dry and became <strong class="hl">eleven tables, four benches and a door.</strong></p></div>
   </header>
   <section class="growimg growimg--art" data-grow aria-label="The oak">
     <div class="growimg__pin">
@@ -103,7 +103,7 @@ export const article: Page = {
     <div class="c34">${ph(35, { r: 'down', par: 0.1, ratio: '3/2' })}</div>
   </section>
   <section class="section wrap g4 statement">
-    <p class="c24 h-xl" data-scrub>“Every table from that tree has a map of the fence in it. People ask for the ones with the most streaks.”</p>
+    <p class="c24 h-xl" data-lines data-slow>“Every table from that tree has <strong class="hl">a map of the fence in it.</strong> People ask for the ones with the most streaks.”</p>
     <p class="c24 small mute" data-lines>Tor Brekke, workshop</p>
   </section>
   <section class="section wrap g4 art__body">
@@ -135,7 +135,7 @@ const steps = ['You order', 'We call to book a two-hour window', 'Two of us carr
 export const servicesPage: Page = {
   word: 'Services',
   render: () => `
-${pageHead({ title: 'Services', intro: 'We deliver, build, repair and re-cover everything we make, and we keep doing it for as long as the furniture lasts.', side: 'Book any service in a showroom, by phone or by email.', img: 40, ratio: '21/9' })}
+${pageHead({ title: 'Services', intro: 'We deliver, build, repair and re-cover everything we make, and we keep doing it <strong class="hl">for as long as the furniture lasts.</strong>', side: 'Book any service in a showroom, by phone or by email.', img: 40, ratio: '21/9' })}
 <section class="section wrap svc" aria-label="What we do">
   <div class="svc__list" data-svc>
     ${services
@@ -159,7 +159,7 @@ ${pageHead({ title: 'Services', intro: 'We deliver, build, repair and re-cover e
   <div class="how__line"><i class="how__fill"></i></div>
   <ol class="g4 how__steps">${steps.map((s, i) => `<li class="keep-half"><span class="how__dot"></span><span class="mono">0${i + 1}</span><p class="lead">${s}</p></li>`).join('')}</ol>
 </section>
-<section class="section wrap faq" aria-label="Questions">
+<section class="section wrap faq cloth" aria-label="Questions">
   <div class="g4">
     <h2 class="c12 h-xl" data-chars>Questions</h2>
     <div class="c34 spec" data-spec>
@@ -214,7 +214,7 @@ const days = ['Mon-Fri', 'Saturday', 'Sunday'];
 export const showroomsPage: Page = {
   word: 'Visit',
   render: () => `
-${pageHead({ title: 'Showrooms', intro: 'Three rooms on the coast where you can sit on everything, open drawers and talk to the people who made it.', side: 'Free coffee. Free parking in Lysvik and Havøy.' })}
+${pageHead({ title: 'Showrooms', intro: 'Three rooms on the coast where you can <strong>sit on everything,</strong> open drawers and talk to the people who made it.', side: 'Free coffee. Free parking in Lysvik and Havøy.' })}
 <section class="section wrap g4 map" aria-label="Map">
   <div class="c13 map__box glow-host">
     <div class="glow"></div>
@@ -365,7 +365,7 @@ export const contact: Page = {
 <section class="phead wrap g4 ct" data-phead>
   <div class="c12 ct__l">
     <h1 class="phead__title ct__title" data-chars data-manual>Hei.</h1>
-    <p class="lead" data-lines data-manual>Ask about a piece, book a repair or tell us what broke. A person in the workshop answers within one working day.</p>
+    <p class="lead" data-lines data-manual>Ask about a piece, book a repair or tell us what broke. <strong>A person in the workshop answers within one working day.</strong></p>
     <div class="ct__lines small" data-up>
       <p>${link(brand.email, 'contact.html')}</p>
       <p>${brand.phone}<br><span class="mute">Mon-Fri 09:00-16:00</span></p>

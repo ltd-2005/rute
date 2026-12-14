@@ -13,7 +13,7 @@ export const collectionsPage: Page = {
 <section class="phead wrap" data-phead>
   <h1 class="phead__title" data-chars data-manual>Collections</h1>
   <div class="g4 phead__row">
-    <p class="c12 lead" data-lines data-manual>Six families of furniture, each named after what it is made of. Mix them; they were drawn to sit together.</p>
+    <p class="c12 lead" data-lines data-manual>Six families of furniture, each named after what it is made of. <strong>Mix them; they were drawn to sit together.</strong></p>
     <p class="c4 small" data-lines data-manual>55 pieces in stock or made to order in 6-8 weeks.</p>
   </div>
   <div class="three phead__three phead__three--tall" data-model="shelf" data-manual data-opts='{"rotY":-0.45,"follow":0.5,"zoom":1.25}'></div>
@@ -74,7 +74,7 @@ export const product: Page = {
     <h1 class="h-xl pdp__name" data-chars data-manual>Ask dining chair</h1>
     <p class="lead" data-lines data-manual>2 450 kr</p>
     <p class="small mute" data-lines data-manual>Seating, from the ${link('Ask collection', 'collections.html#ask')}</p>
-    <p class="text-col" data-lines data-manual>A light, stackable dining chair with a steam-bent back rail. Drawn by Ingrid Aasheim in 2013, sold since 2017, and still the thing people come in for.</p>
+    <p class="text-col" data-lines data-manual>A light, stackable dining chair with a steam-bent back rail. Drawn by Ingrid Aasheim in 2013, sold since 2017, and <strong>still the thing people come in for.</strong></p>
     <div class="pdp__opt" data-up>
       <p class="small">Wood</p>
       <div class="chips chips--l" role="radiogroup" aria-label="Wood">

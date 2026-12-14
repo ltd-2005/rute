@@ -73,10 +73,9 @@ export function reveals(root: ParentNode = document) {
           ease: el.dataset.slow ? 'expo.out' : T.lineEase,
           stagger: 0.08,
           delay,
-          scrollTrigger: el.hasAttribute('data-manual')
-            ? undefined
-            : { trigger: el, start: 'top 92%', toggleActions: 'play none none reverse' },
+          scrollTrigger: el.hasAttribute('data-manual') ? undefined : { trigger: el, start: 'top 92%', once: true },
           paused: el.hasAttribute('data-manual'),
+          onComplete: () => self.masks?.forEach((m) => ((m as HTMLElement).style.overflow = 'visible')),
         }),
     });
   });
@@ -96,10 +95,9 @@ export function reveals(root: ParentNode = document) {
           duration: 1.1,
           ease: 'expo.out',
           stagger: T.stagger,
-          scrollTrigger: el.hasAttribute('data-manual')
-            ? undefined
-            : { trigger: el, start: 'top 90%', toggleActions: 'play none none reverse' },
+          scrollTrigger: el.hasAttribute('data-manual') ? undefined : { trigger: el, start: 'top 90%', once: true },
           paused: el.hasAttribute('data-manual'),
+          onComplete: () => self.masks?.forEach((m) => ((m as HTMLElement).style.overflow = 'visible')),
         }),
     });
   });
@@ -116,6 +114,7 @@ export function reveals(root: ParentNode = document) {
       const st = { trigger: fig, start: T.imgStart, once: true };
       gsap.fromTo(fig, { clipPath: CLIP[kind][0] }, { clipPath: CLIP[kind][1], duration: T.imgReveal, ease: T.imgEase, scrollTrigger: st });
       gsap.fromTo(im, { scale: 1.32 }, { scale: 1, duration: T.imgReveal + 0.3, ease: T.imgEase, scrollTrigger: st });
+      gsap.fromTo(fig, { '--hto': 0.9 }, { '--hto': 0, duration: 1.6, ease: 'power2.out', scrollTrigger: st });
     }
     if (p && im) {
       gsap.fromTo(

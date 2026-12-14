@@ -1,3 +1,4 @@
+import { marquee } from '../fx';
 import type { Product, Room, Story } from '../data';
 import { ph, btn, link, qs, qsa, arrow } from '../lib';
 import { gsap, ScrollTrigger, Flip, SplitText, env } from '../motion';
@@ -33,8 +34,22 @@ export function pageHead(o: { title: string; intro: string; side?: string; img?:
 }
 
 /** A giant link to the next page, the bar fills as you hover. */
+const MQ_WORDS = ['Ask', 'Made in Lysvik', 'Furu', 'Oiled by hand', 'Eik', 'Repaired for ten years', 'Bjørk', 'Sit on everything', 'Ull', 'Since 2009', 'Lys', '26 people'];
+const MQ_PILLS = [2, 5, 13, 16, 19, 21, 23, 31, 34, 36, 43, 46];
+/** A marquee of words and photo pills, different for every page. */
+export function pageMarquee(seed: string, dark = true) {
+  let h = 0;
+  for (const c of seed) h = (h * 31 + c.charCodeAt(0)) % 997;
+  const items: (string | number)[] = [];
+  for (let i = 0; i < 6; i++) {
+    items.push(MQ_WORDS[(h + i * 2) % MQ_WORDS.length]);
+    items.push(MQ_PILLS[(h + i * 5) % MQ_PILLS.length]);
+  }
+  return marquee(items, { dark, label: 'RUTE in short', dir: h % 2 ? 1 : -1 });
+}
+
 export function nextPage(label: string, href: string) {
-  return `<section class="next wrap" aria-label="Next page">
+  return `${pageMarquee(label)}<section class="next wrap" aria-label="Next page">
     <a class="next__a" href="${href}" data-cursor="Go">
       <span class="bar next__bar" data-bar="in"></span>
       <span class="sr">Next page:</span>

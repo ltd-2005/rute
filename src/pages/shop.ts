@@ -107,7 +107,7 @@ export const product: Page = {
   <div class="g4 sec-head"><h2 class="c12 h-xl" data-chars>Turn it around</h2><p class="c34 small" data-lines>Drag the chair to look underneath. The drawing shows the sizes that matter at a table.</p></div>
   <div class="viewer__stage glow-host">
     <div class="glow"></div>
-    <div class="three viewer__three" data-model="chair" data-opts='{"rotY":-0.6,"follow":0.25,"drag":true,"autoSpin":0.12,"zoom":1.2}'></div>
+    <div class="three viewer__three" data-model="chair" data-opts='{"rotY":-0.6,"follow":0.25,"drag":true,"autoSpin":0.12,"zoom":1.1,"spot":true,"noFloor":true}'></div>
     <svg class="viewer__dims" viewBox="0 0 400 440" fill="none" stroke="currentColor" stroke-width="1" aria-label="Seat height 45 cm, depth 52 cm, height 79 cm">
       <path data-draw="2.2" d="M70 40 V400 M60 40 H80 M60 400 H80"/>
       <path data-draw="1.8" d="M120 230 V400 M110 230 H130 M110 400 H130"/>

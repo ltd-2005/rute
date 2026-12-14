@@ -217,8 +217,9 @@ export function initPointer() {
   c.innerHTML = '<div class="cursor__dot"></div><span class="cursor__label"></span>';
   document.body.appendChild(c);
   const label = qs('.cursor__label', c);
-  const xTo = gsap.quickTo(c, 'x', { duration: 0.35, ease: 'power3.out' });
-  const yTo = gsap.quickTo(c, 'y', { duration: 0.35, ease: 'power3.out' });
+  // follows the pointer exactly, no easing or lag
+  const xTo = gsap.quickSetter(c, 'x', 'px') as (v: number) => void;
+  const yTo = gsap.quickSetter(c, 'y', 'px') as (v: number) => void;
   gsap.set(c, { x: innerWidth / 2, y: innerHeight / 2, opacity: 0 });
   window.addEventListener('pointermove', (e) => {
     xTo(e.clientX);

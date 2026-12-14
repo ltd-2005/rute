@@ -142,6 +142,8 @@ export interface ModelOpts {
   follow?: number; // how far it turns toward the pointer (radians)
   scroll?: number; // extra turn across the host's scroll range
   zoomM?: number; // camera distance on phones
+  spot?: boolean; // bright, concentrated studio light
+  noFloor?: boolean; // no contact shadow under the model
   drag?: boolean; // turn by dragging
   zoom?: number;
   autoSpin?: number;
@@ -166,13 +168,29 @@ export function mountModel(host: HTMLElement, kind: Kind, o: ModelOpts = {}) {
 
   const scene = new THREE.Scene();
   const cam = new THREE.PerspectiveCamera(28, 1, 0.1, 50);
-  scene.add(new THREE.HemisphereLight('#fff7ea', '#8a8578', 1.6));
-  const key = new THREE.DirectionalLight('#fff3df', 2.4);
-  key.position.set(3, 5, 4);
-  scene.add(key);
-  const rim = new THREE.DirectionalLight('#dfe6ff', 0.8);
-  rim.position.set(-4, 2, -3);
-  scene.add(rim);
+  if (o.spot) {
+    // studio light: a strong spot from above the camera, a warm fill and a cool rim
+    renderer.toneMappingExposure = 1.35;
+    scene.add(new THREE.HemisphereLight('#fff7ea', '#5e5a52', 0.7));
+    const spot = new THREE.SpotLight('#fff4e2', 90, 0, Math.PI / 7, 0.55, 2);
+    spot.position.set(0.6, 4.2, 3.4);
+    spot.target.position.set(0, 0.35, 0);
+    scene.add(spot, spot.target);
+    const fill = new THREE.DirectionalLight('#ffe9cf', 0.9);
+    fill.position.set(-3, 1.5, 4);
+    scene.add(fill);
+    const rim = new THREE.DirectionalLight('#e4ebff', 1.6);
+    rim.position.set(-2, 3, -4);
+    scene.add(rim);
+  } else {
+    scene.add(new THREE.HemisphereLight('#fff7ea', '#8a8578', 1.6));
+    const key = new THREE.DirectionalLight('#fff3df', 2.4);
+    key.position.set(3, 5, 4);
+    scene.add(key);
+    const rim = new THREE.DirectionalLight('#dfe6ff', 0.8);
+    rim.position.set(-4, 2, -3);
+    scene.add(rim);
+  }
 
   // Contact shadow
   const sh = document.createElement('canvas');
@@ -197,7 +215,7 @@ export function mountModel(host: HTMLElement, kind: Kind, o: ModelOpts = {}) {
   const holder = new THREE.Group();
   pivot.add(holder);
   scene.add(pivot);
-  pivot.add(shadow);
+  if (!o.noFloor) pivot.add(shadow);
 
   const fit = (obj: THREE.Object3D) => {
     holder.clear();

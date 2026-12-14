@@ -20,11 +20,11 @@ export const home: Page = {
   render() {
     return `
 <section class="hero glow-host" data-hero aria-label="Introduction">
-  <div class="hero__bg"><div class="hero__pan" data-px="-14">${ph(1, { cls: 'ph--fill', r: 'none', par: 0, eager: true, ripple: false })}</div><div class="hero__veil"></div><div class="hero__ht" aria-hidden="true"></div></div>
+  <div class="hero__bg"><div class="hero__pan" data-px="-14">${ph(1, { cls: 'ph--fill', r: 'none', par: 0, eager: true, ripple: false })}</div><div class="hero__veil"></div><div class="hero__light" aria-hidden="true"></div></div>
   <div class="glow"></div>
   <h1 class="hero__word"><span class="sr">RUTE, everyday furniture from Lysvik</span><span class="hero__fit" data-chars data-manual aria-hidden="true">HVERDAG</span></h1>
   <p class="hero__rute" aria-hidden="true"><span class="hero__fit2" data-chars data-manual>RUTE</span></p>
-  <div class="three hero__sofa" data-model="sofa" data-manual data-opts='{"rotY":-0.62,"tiltX":0.08,"follow":0.7,"scroll":1.4,"zoom":0.6,"zoomM":0.86}'></div>
+  <div class="three hero__sofa" data-model="sofa" data-manual data-opts='{"rotY":-0.62,"tiltX":0.08,"follow":0.7,"scroll":1.4,"zoom":0.47,"zoomM":0.8,"spot":true,"noFloor":true}'></div>
   <div class="hero__foot wrap g4">
     <p class="c1 small" data-lines data-manual>RUTE Møbelverksted<br>Lysvik, since 2009</p>
     <p class="c23 lead hero__lead" data-lines data-manual>Plain furniture for everyday homes, built by 26 people on the west coast and <strong>repaired free for ten years.</strong></p>

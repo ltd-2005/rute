@@ -189,3 +189,17 @@ html::-webkit-scrollbar { display: none; }
   .hero__rute { right: 16px; bottom: 170px; }
   .hero__sofa { left: 0; right: 0; top: 22%; bottom: 150px; height: auto; }
 }
+
+/* Hero v3: no dotted floor, a pool of light behind the couch, HVERDAG tucked in close */
+.hero__light {
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(42% 46% at 52% 56%, rgba(255, 244, 226, 0.38), rgba(255, 244, 226, 0.12) 45%, transparent 72%);
+  mix-blend-mode: screen;
+}
+.hero__veil { background: linear-gradient(180deg, rgba(20,19,17,.5) 0%, rgba(20,19,17,.18) 40%, rgba(20,19,17,.55) 100%); }
+.hero__word { top: calc(205 * var(--s)); }
+.hero__sofa { left: calc(var(--rail) + 2%); right: 0; top: 20%; bottom: calc(40 * var(--s)); }
+@media (max-width: 1023px) {
+  .hero__word { top: 150px; }
+  .hero__sofa { left: -4%; right: -4%; top: 20%; bottom: 140px; }
+}

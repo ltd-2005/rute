@@ -174,3 +174,12 @@ html::-webkit-scrollbar { display: none; }
   .fst__info { left: 16px; right: 16px; bottom: 20px; flex-wrap: wrap; gap: 14px 24px; }
   .fst__info .btn { margin-left: 0; }
 }
+
+/* Clip boxes on huge type get extra room so cap tops (A, S, O) are never cut */
+.fall__row { padding: 0.2em 0 0.16em; margin: -0.2em 0 -0.16em; }
+.fall__big { padding-top: 0.2em; }
+.tl__year { height: 1.25em; }
+.tl__year span { top: 0.12em; }
+.mw > span { padding: 0.18em 0 0.12em; }
+.panel__word { padding-top: 0.16em; }
+.card__more { padding-top: 0.12em; }

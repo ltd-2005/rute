@@ -54,6 +54,17 @@ const CLIP: Record<string, [string, string]> = {
   circle: ['circle(0% at 50% 60%)', 'circle(80% at 50% 50%)'],
 };
 
+/** Give split-text masks room above and below so cap overshoot, accents and descenders never get cut. */
+export function padMasks(self: { masks?: Element[] }) {
+  self.masks?.forEach((m) => {
+    const el = m as HTMLElement;
+    el.style.paddingTop = '0.22em';
+    el.style.paddingBottom = '0.22em';
+    el.style.marginTop = '-0.22em';
+    el.style.marginBottom = '-0.22em';
+  });
+}
+
 export function reveals(root: ParentNode = document) {
   // Text lines climbing out of masks
   qsa('[data-lines]:not([data-manual])', root).forEach((el) => {
@@ -66,8 +77,9 @@ export function reveals(root: ParentNode = document) {
       mask: 'lines',
       linesClass: 'ln',
       autoSplit: true,
-      onSplit: (self) =>
-        gsap.from(self.lines, {
+      onSplit: (self) => {
+        padMasks(self);
+        return gsap.from(self.lines, {
           yPercent: 105,
           duration: el.dataset.slow ? 1.2 : T.line + 0.2,
           ease: el.dataset.slow ? 'expo.out' : T.lineEase,
@@ -76,7 +88,8 @@ export function reveals(root: ParentNode = document) {
           scrollTrigger: el.hasAttribute('data-manual') ? undefined : { trigger: el, start: 'top 92%', once: true },
           paused: el.hasAttribute('data-manual'),
           onComplete: () => self.masks?.forEach((m) => ((m as HTMLElement).style.overflow = 'visible')),
-        }),
+        });
+      },
     });
   });
 
@@ -89,8 +102,9 @@ export function reveals(root: ParentNode = document) {
       type: 'lines,chars',
       mask: 'lines',
       autoSplit: true,
-      onSplit: (self) =>
-        gsap.from(self.chars, {
+      onSplit: (self) => {
+        padMasks(self);
+        return gsap.from(self.chars, {
           yPercent: 110,
           duration: 1.1,
           ease: 'expo.out',
@@ -98,7 +112,8 @@ export function reveals(root: ParentNode = document) {
           scrollTrigger: el.hasAttribute('data-manual') ? undefined : { trigger: el, start: 'top 90%', once: true },
           paused: el.hasAttribute('data-manual'),
           onComplete: () => self.masks?.forEach((m) => ((m as HTMLElement).style.overflow = 'visible')),
-        }),
+        });
+      },
     });
   });
 

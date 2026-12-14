@@ -1,7 +1,7 @@
 import { marquee } from '../fx';
 import { collections, products, rooms, stories, showrooms, quotes } from '../data';
 import { ph, btn, link, barRow, qs, qsa } from '../lib';
-import { gsap, ScrollTrigger, Flip, env, SplitText } from '../motion';
+import { gsap, ScrollTrigger, Flip, env, SplitText, padMasks } from '../motion';
 import { fitText, openStatus, scrubWords, accordion, productCards, filterCards, journalPreview, initAccordions, initJournalPreview } from './shared';
 import type { Page } from './types';
 
@@ -208,15 +208,17 @@ export function playManual(scope: HTMLElement, delay = 0.15) {
     SplitText.create(el, {
       type: kind === 'chars' ? 'lines,chars' : 'lines',
       mask: 'lines',
-      onSplit: (self) =>
-        gsap.from(kind === 'chars' ? self.chars : self.lines, {
+      onSplit: (self) => {
+        padMasks(self);
+        return gsap.from(kind === 'chars' ? self.chars : self.lines, {
           yPercent: 110,
           duration: kind === 'chars' ? 1.4 : 1,
           ease: 'expo.out',
           stagger: kind === 'chars' ? 0.035 : 0.08,
           delay: delay + i * 0.12,
           onComplete: () => self.masks?.forEach((m) => ((m as HTMLElement).style.overflow = 'visible')),
-        }),
+        });
+      },
     });
   });
 }
@@ -277,6 +279,7 @@ function fallScene(root: HTMLElement) {
   }
   const split = words.map((w) => SplitText.create(w, { type: 'chars' }));
   const bigSplit = SplitText.create(big, { type: 'chars', mask: 'chars' });
+  padMasks(bigSplit);
   const chars = split.flatMap((s) => s.chars as HTMLElement[]);
   gsap.set(chars, { yPercent: 110, display: 'inline-block' });
   gsap.set(qsa('.fall__row', sec), { overflow: 'clip' });

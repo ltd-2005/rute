@@ -35,7 +35,7 @@ export function pageHead(o: { title: string; intro: string; side?: string; img?:
 
 /** A giant link to the next page, the bar fills as you hover. */
 const MQ_WORDS = ['Ask', 'Made in Lysvik', 'Furu', 'Oiled by hand', 'Eik', 'Repaired for ten years', 'Bjørk', 'Sit on everything', 'Ull', 'Since 2009', 'Lys', '26 people'];
-const MQ_PILLS = [2, 5, 13, 16, 19, 21, 23, 31, 34, 36, 43, 46];
+const MQ_PILLS = [2, 5, 13, 16, 19, 21, 23, 33, 49, 36, 43, 46];
 /** A marquee of words and photo pills, different for every page. */
 export function pageMarquee(seed: string, dark = true) {
   let h = 0;

@@ -19,7 +19,7 @@ const I = (n: number, label: string, ratio: Ratio, tint: [string, string]): Img 
 
 // Exactly 50 image files: public/images/img-01.jpg to img-50.jpg
 export const images: Img[] = [
-  I(1, 'Living room at morning with the Ull sofa, full-screen hero', '16/9', ['#c9c6bc', '#8f8a7d']),
+  I(1, 'Empty plaster wall and oak floor in morning light, backdrop behind the 3D couch', '16/9', ['#c9c6bc', '#8f8a7d']),
   I(2, 'Ask chair on the workshop floor', '4/5', ['#d8d4c8', '#a39a88']),
   I(3, 'Furu shelving wall, books and jars', '3/2', ['#e0d6c2', '#b39b74']),
   I(4, 'Eik dining table set for eight', '3/2', ['#d4cbbb', '#8c7558']),
@@ -72,6 +72,21 @@ export const images: Img[] = [
 ];
 
 export const img = (n: number): Img => images[n - 1];
+
+/** Generation batches for the photo prompts (docs/image-prompts.md). Each batch is one
+ *  unbroken run of photo numbers that share a setting or light and must match. */
+export const BATCHES: { name: string; from: number; to: number; note: string }[] = [
+  { name: 'Hero backdrop', from: 1, to: 1, note: 'The full-screen wall behind the 3D couch.' },
+  { name: 'Collections at home', from: 2, to: 7, note: 'The collections at home and in the workshop: same soft north light, oiled wood floors and pale walls.' },
+  { name: 'Five rooms', from: 8, to: 12, note: 'Real flats around Lysvik, same overcast late-morning daylight and camera height.' },
+  { name: 'Studio: wood pieces', from: 13, to: 18, note: 'Same warm-grey seamless paper, same soft key light from camera left, same 3/4 camera angle.' },
+  { name: 'Studio: birch, wool and light', from: 19, to: 24, note: 'Continues the studio set: identical paper, light and angle as photos 13 to 18.' },
+  { name: 'Journal stories', from: 25, to: 30, note: 'Documentary photos for six stories, Norwegian winter and autumn light.' },
+  { name: 'The workshop', from: 31, to: 36, note: 'The same workshop building and yard on Kaivegen, grey west-coast day.' },
+  { name: 'Showrooms', from: 37, to: 39, note: 'Three showrooms, same furniture range and late-afternoon light.' },
+  { name: 'Services and surroundings', from: 40, to: 46, note: 'Coast roads, fitting, repair and the landscape around Lysvik under the same overcast sky.' },
+  { name: 'Wood swatches', from: 47, to: 50, note: 'Four macro swatches with one identical camera, lens and raking light.' },
+];
 
 export const brand = {
   name: 'RUTE',
@@ -145,7 +160,7 @@ export const products: Product[] = [
   { name: 'Bjørk stool', collection: 'Bjørk', kind: 'Seating', price: '890', dims: 'Ø 32 x H 46 cm', material: 'Lacquered birch', img: 19, alt: 5 },
   { name: 'Bjørk desk', collection: 'Bjørk', kind: 'Tables', price: '6 200', dims: 'W 120 x D 60 x H 73 cm', material: 'Lacquered birch', img: 20, alt: 12 },
   { name: 'Ull sofa, 3 seats', collection: 'Ull', kind: 'Seating', price: '24 900', dims: 'W 214 x D 92 x H 76 cm', material: 'Pine frame, Havøy wool cover', img: 21, alt: 9 },
-  { name: 'Ull armchair', collection: 'Ull', kind: 'Seating', price: '12 400', dims: 'W 84 x D 88 x H 76 cm', material: 'Pine frame, Havøy wool cover', img: 22, alt: 1 },
+  { name: 'Ull armchair', collection: 'Ull', kind: 'Seating', price: '12 400', dims: 'W 84 x D 88 x H 76 cm', material: 'Pine frame, Havøy wool cover', img: 22, alt: 6 },
   { name: 'Lys floor lamp', collection: 'Lys', kind: 'Lighting', price: '3 300', dims: 'Ø 40 x H 150 cm', material: 'Ash stem, linen shade', img: 23, alt: 7 },
   { name: 'Lys pendant', collection: 'Lys', kind: 'Lighting', price: '1 650', dims: 'Ø 45 x H 30 cm', material: 'Birch veneer', img: 24, alt: 10 },
 ];

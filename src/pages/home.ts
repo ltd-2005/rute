@@ -32,7 +32,7 @@ export const home: Page = {
   </div>
 </section>
 
-${marquee(['Plain furniture', 4, 'for', 9, 'everyday homes', 14, 'made', 20, 'in Lysvik', 41, 'since 2009', 47], { label: 'RUTE in short', dir: -1, cls: 'mq-s--home' })}
+${marquee(['Plain furniture', 4, 'for', 9, 'everyday homes', 14, 'made', 20, 'in Lysvik', 18, 'since 2009', 47], { label: 'RUTE in short', dir: -1, cls: 'mq-s--home' })}
 <section class="section idx wrap g4 cloth" aria-label="Collections index">
   <p class="c1 small" data-lines>RUTE × Lysvik<br>Six collections, 55 pieces</p>
   <p class="c2 small idx__sub" data-lines>Ash, oak, pine and birch,<br>wool from one flock,<br>linen from one mill.</p>

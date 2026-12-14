@@ -39,7 +39,20 @@ The built `dist/` folder is plain static files with relative paths, so it works 
 
 ## Swapping in real photos
 
-There are exactly 50 image files, `public/images/img-01.jpg` to `img-50.jpg`. Each placeholder shows its code, a short description and its aspect ratio. Replace a file with your photo under the same name and keep the same aspect ratio (16:9, 3:2, 4:5, 1:1 or 21:9). The list of what each image should show is in `src/data.ts` under `images`. Add `?chips` to any page URL to show the code of every image on that page.
+There are exactly 50 image files, `public/images/img-01.jpg` to `img-50.jpg`, and the site uses no others. Each placeholder shows its code, a short description and its aspect ratio. Add `?chips` to any page URL to show the code of every image on that page.
+
+The prompts for all 50 photos are in [`docs/image-prompts.md`](docs/image-prompts.md), one self-contained prompt per slot, grouped into 10 generation batches. Photo numbers follow the batches, so related photos have neighbouring numbers.
+
+Name each generated file with its number first, for example `7-lys-lamp-lit-on-a-desk-at-dusk.jpg`, put them in one folder and run:
+
+```
+npm run photos -- path/to/folder          # crop to each slot's ratio, resize, save as img-NN.jpg
+npm run photos -- path/to/folder --trim   # also cut away a plain border if a generator added one
+```
+
+The script reads only the leading number, so `7-lamp.png`, `07 lamp.webp` and `img-07.jpg` all fill slot 7. It lists any slots still holding placeholders.
+
+To rebuild the prompt file after changing the photo list or `BATCHES` in `src/data.ts`, run `npm run prompts`. The crops it lists come from `scripts/crops.txt`, measured on the built site.
 
 ## Swapping in real 3D models
 

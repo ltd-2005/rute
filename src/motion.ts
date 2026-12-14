@@ -251,114 +251,51 @@ export function initPointer() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Ripple: ink drops along the pointer path that reveal a 20px grid    */
-/* inside photos. A 2D rebuild of the reference's WebGL effect:        */
-/* drop every 10px of travel, 96px drops, 1.15s fade.                  */
+/* Shimmer: a small patch of moving light follows the pointer over     */
+/* photos. The light glides (no jumps on enter or leave) and the       */
+/* photo itself never moves.                                           */
 /* ------------------------------------------------------------------ */
 export function initRipple() {
-  const cv = qs<HTMLCanvasElement>('.ripple');
-  if (!cv) return;
-  if (!env.fine || env.reduced) {
-    cv.remove();
-    return;
-  }
-  const ctx = cv.getContext('2d')!;
-  const mask = document.createElement('canvas');
-  const mctx = mask.getContext('2d')!;
-  let dpr = 1;
-  const size = () => {
-    dpr = Math.min(devicePixelRatio || 1, env.lowPower ? 1 : 1.5);
-    for (const c of [cv, mask]) {
-      c.width = innerWidth * dpr;
-      c.height = innerHeight * dpr;
-    }
-  };
-  size();
-  window.addEventListener('resize', size);
-
-  type Drop = { x: number; y: number; t: number };
-  let drops: Drop[] = [];
-  let host: HTMLElement | null = null;
-  let last: { x: number; y: number } | null = null;
-  let running = false;
-  const LIFE = 1150;
-
-  document.addEventListener('pointerover', (e) => {
-    const h = (e.target as Element).closest<HTMLElement>('[data-ripple]');
-    if (h !== host) last = null;
-    host = h;
+  qs('.ripple')?.remove();
+  if (!env.fine || env.reduced) return;
+  let cur: HTMLElement | null = null;
+  let tx = 0, ty = 0, x = 0, y = 0;
+  document.addEventListener(
+    'pointermove',
+    (e) => {
+      const fig = (e.target as Element).closest<HTMLElement>('[data-ripple]');
+      if (fig !== cur) {
+        cur?.classList.remove('is-sh');
+        cur = fig;
+        if (fig) {
+          const r = fig.getBoundingClientRect();
+          // start exactly under the pointer so nothing jumps in
+          x = tx = e.clientX - r.left;
+          y = ty = e.clientY - r.top;
+          fig.style.setProperty('--mx', `${x}px`);
+          fig.style.setProperty('--my', `${y}px`);
+          fig.classList.add('is-sh');
+        }
+      }
+      if (cur) {
+        const r = cur.getBoundingClientRect();
+        tx = e.clientX - r.left;
+        ty = e.clientY - r.top;
+      }
+    },
+    { passive: true },
+  );
+  document.addEventListener('pointerleave', () => {
+    cur?.classList.remove('is-sh');
+    cur = null;
   });
-  window.addEventListener('pointermove', (e) => {
-    if (!host) return;
-    const p = { x: e.clientX, y: e.clientY };
-    if (!last) {
-      last = p;
-      return;
-    }
-    if (Math.hypot(p.x - last.x, p.y - last.y) < 10 * S()) return;
-    last = p;
-    drops.push({ ...p, t: performance.now() });
-    if (drops.length > 90) drops.shift();
-    if (!running) {
-      running = true;
-      requestAnimationFrame(loop);
-    }
+  gsap.ticker.add(() => {
+    if (!cur) return;
+    x += (tx - x) * 0.16;
+    y += (ty - y) * 0.16;
+    cur.style.setProperty('--mx', `${x.toFixed(1)}px`);
+    cur.style.setProperty('--my', `${y.toFixed(1)}px`);
   });
-
-  const ease = (a: number) => (a < 0.22 ? 1 - Math.pow(1 - a / 0.22, 3) : 1 - Math.pow((a - 0.22) / 0.78, 2));
-
-  function loop(now: number) {
-    drops = drops.filter((d) => now - d.t < LIFE);
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, cv.width, cv.height);
-    if (!drops.length || !host) {
-      running = false;
-      drops = [];
-      return;
-    }
-    const r = host.getBoundingClientRect();
-    const s = S();
-    // 1. union of hard circles into the mask
-    mctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    mctx.clearRect(0, 0, innerWidth, innerHeight);
-    mctx.fillStyle = '#000';
-    for (const d of drops) {
-      const a = (now - d.t) / LIFE;
-      const rad = 48 * s * Math.max(0, ease(a));
-      if (rad < 0.5) continue;
-      mctx.beginPath();
-      mctx.arc(d.x, d.y, rad, 0, Math.PI * 2);
-      mctx.fill();
-    }
-    // 2. paint ground + graph-paper grid inside the photo rect
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(r.left, r.top, r.width, r.height);
-    ctx.clip();
-    ctx.fillStyle = 'rgba(222,223,217,0.94)';
-    ctx.fillRect(r.left, r.top, r.width, r.height);
-    ctx.strokeStyle = 'rgba(28,28,26,0.16)';
-    ctx.lineWidth = 1;
-    const cell = 20 * s;
-    ctx.beginPath();
-    for (let x = r.left; x < r.right; x += cell) {
-      ctx.moveTo(Math.round(x) + 0.5, r.top);
-      ctx.lineTo(Math.round(x) + 0.5, r.bottom);
-    }
-    for (let y = r.top; y < r.bottom; y += cell) {
-      ctx.moveTo(r.left, Math.round(y) + 0.5);
-      ctx.lineTo(r.right, Math.round(y) + 0.5);
-    }
-    ctx.stroke();
-    ctx.restore();
-    // 3. keep only what is inside the drops
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.globalCompositeOperation = 'destination-in';
-    ctx.drawImage(mask, 0, 0);
-    ctx.globalCompositeOperation = 'source-over';
-    requestAnimationFrame(loop);
-  }
 }
 
 /* ------------------------------------------------------------------ */

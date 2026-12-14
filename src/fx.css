@@ -203,3 +203,21 @@ html::-webkit-scrollbar { display: none; }
   .hero__word { top: 150px; }
   .hero__sofa { left: -4%; right: -4%; top: 20%; bottom: 140px; }
 }
+
+/* ---------- Image shimmer around the pointer (replaces the grid cut) ---------- */
+.ripple { display: none; }
+[data-ripple]::before {
+  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    linear-gradient(135deg, transparent 0 38%, rgba(255, 250, 238, 0.34) 50%, transparent 62% 100%),
+    radial-gradient(circle 170px at var(--mx, 50%) var(--my, 50%), rgba(255, 248, 232, 0.44), transparent 72%);
+  background-size: 44px 44px, 100% 100%;
+  -webkit-mask: radial-gradient(circle 170px at var(--mx, 50%) var(--my, 50%), #000 0%, rgba(0,0,0,.6) 45%, transparent 75%);
+  mask: radial-gradient(circle 170px at var(--mx, 50%) var(--my, 50%), #000 0%, rgba(0,0,0,.6) 45%, transparent 75%);
+  mix-blend-mode: soft-light; opacity: 0;
+  transition: opacity 0.7s var(--quiet);
+  animation: shimmer 1.4s linear infinite;
+}
+[data-ripple].is-sh::before { opacity: 1; }
+@keyframes shimmer { from { background-position: 0 0, 0 0; } to { background-position: 44px 0, 0 0; } }
+@media (prefers-reduced-motion: reduce) { [data-ripple]::before { display: none; } }

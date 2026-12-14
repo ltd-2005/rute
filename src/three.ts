@@ -12,7 +12,11 @@ import { BASE } from './lib';
  */
 export const MODEL_FILES: Partial<Record<Kind, string>> = {
   sofa: 'sofa.glb', // leather couch from Đạt, compressed with meshopt
+  chair: 'chair.glb', // chair from Đạt, compressed with meshopt
 };
+
+/** Turn a supplied model so its front faces the camera like the stand-in does. */
+const MODEL_YAW: Partial<Record<Kind, number>> = { chair: Math.PI };
 
 export type Kind = 'sofa' | 'chair' | 'stool' | 'lamp' | 'shelf' | 'table';
 
@@ -226,7 +230,7 @@ export function mountModel(host: HTMLElement, kind: Kind, o: ModelOpts = {}) {
     obj.position.z -= ctr.z;
     obj.position.y -= b.min.y;
     holder.add(obj);
-    shadow.scale.set(size.x * 1.5, size.z * 1.9 + 0.3, 1);
+    shadow.scale.set(size.x * 1.3, size.z * 1.45 + size.y * 0.1, 1);
     const radius = Math.max(size.x, size.y * 1.1, size.z) * 0.62;
     const dist = (radius / Math.tan((cam.fov * Math.PI) / 360)) * ((innerWidth < 768 ? o.zoomM : undefined) ?? o.zoom ?? 1.25);
     cam.position.set(0, size.y * 0.55 + dist * 0.28, dist);
@@ -244,6 +248,7 @@ export function mountModel(host: HTMLElement, kind: Kind, o: ModelOpts = {}) {
           const m = c as THREE.Mesh;
           if (m.isMesh) m.frustumCulled = false;
         });
+        gltf.scene.rotation.y = MODEL_YAW[kind] ?? 0;
         fit(gltf.scene);
         host.classList.add('is-loaded');
       },

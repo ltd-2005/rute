@@ -214,7 +214,7 @@ export function initMarquees(scope: ParentNode) {
 /* ------------------------------------------------------------------ */
 export function initKinetic(scope: ParentNode) {
   if (env.reduced) return;
-  qsa<HTMLElement>('.phead__title, .hero__fit', scope).forEach((t) => {
+  qsa<HTMLElement>('.phead__title, .hero__fit, .hero__fit2', scope).forEach((t) => {
     gsap.fromTo(
       t,
       { scaleY: 1 },

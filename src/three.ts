@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { gsap, ScrollTrigger, env } from './motion';
 import { BASE } from './lib';
 
@@ -10,7 +11,7 @@ import { BASE } from './lib';
  * e.g. sofa: 'sofa.glb'. It is centred and scaled to the same footprint.
  */
 export const MODEL_FILES: Partial<Record<Kind, string>> = {
-  // sofa: 'sofa.glb',
+  sofa: 'sofa.glb', // leather couch from Đạt, compressed with meshopt
 };
 
 export type Kind = 'sofa' | 'chair' | 'stool' | 'lamp' | 'shelf' | 'table';
@@ -140,6 +141,7 @@ export interface ModelOpts {
   tiltX?: number;
   follow?: number; // how far it turns toward the pointer (radians)
   scroll?: number; // extra turn across the host's scroll range
+  zoomM?: number; // camera distance on phones
   drag?: boolean; // turn by dragging
   zoom?: number;
   autoSpin?: number;
@@ -208,16 +210,29 @@ export function mountModel(host: HTMLElement, kind: Kind, o: ModelOpts = {}) {
     holder.add(obj);
     shadow.scale.set(size.x * 1.5, size.z * 1.9 + 0.3, 1);
     const radius = Math.max(size.x, size.y * 1.1, size.z) * 0.62;
-    const dist = (radius / Math.tan((cam.fov * Math.PI) / 360)) * (o.zoom ?? 1.25);
+    const dist = (radius / Math.tan((cam.fov * Math.PI) / 360)) * ((innerWidth < 768 ? o.zoomM : undefined) ?? o.zoom ?? 1.25);
     cam.position.set(0, size.y * 0.55 + dist * 0.28, dist);
     cam.lookAt(0, size.y * 0.42, 0);
   };
-  fit(BUILD[kind]());
-
   const file = MODEL_FILES[kind];
   if (file) {
-    new GLTFLoader().load(`${BASE}models/${file}`, (gltf) => fit(gltf.scene), undefined, () => {});
-  }
+    // real model: nothing shows until it arrives; the low-poly stand-in only if loading fails
+    const loader = new GLTFLoader();
+    loader.setMeshoptDecoder(MeshoptDecoder);
+    loader.load(
+      `${BASE}models/${file}`,
+      (gltf) => {
+        gltf.scene.traverse((c) => {
+          const m = c as THREE.Mesh;
+          if (m.isMesh) m.frustumCulled = false;
+        });
+        fit(gltf.scene);
+        host.classList.add('is-loaded');
+      },
+      undefined,
+      () => fit(BUILD[kind]()),
+    );
+  } else fit(BUILD[kind]());
 
   const state = { rx: o.tiltX ?? 0.05, ry: o.rotY ?? -0.5, px: 0, py: 0, scroll: 0, drag: 0, spin: 0 };
   const cur = { rx: state.rx, ry: state.ry };

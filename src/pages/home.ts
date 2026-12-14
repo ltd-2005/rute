@@ -23,7 +23,8 @@ export const home: Page = {
   <div class="hero__bg"><div class="hero__pan" data-px="-14">${ph(1, { cls: 'ph--fill', r: 'none', par: 0, eager: true, ripple: false })}</div><div class="hero__veil"></div><div class="hero__ht" aria-hidden="true"></div></div>
   <div class="glow"></div>
   <h1 class="hero__word"><span class="sr">RUTE, everyday furniture from Lysvik</span><span class="hero__fit" data-chars data-manual aria-hidden="true">HVERDAG</span></h1>
-  <div class="three hero__sofa" data-model="sofa" data-manual data-opts='{"rotY":-0.62,"tiltX":0.08,"follow":0.7,"scroll":1.4,"zoom":1.0}'></div>
+  <p class="hero__rute" aria-hidden="true"><span class="hero__fit2" data-chars data-manual>RUTE</span></p>
+  <div class="three hero__sofa" data-model="sofa" data-manual data-opts='{"rotY":-0.62,"tiltX":0.08,"follow":0.7,"scroll":1.4,"zoom":0.6,"zoomM":0.86}'></div>
   <div class="hero__foot wrap g4">
     <p class="c1 small" data-lines data-manual>RUTE Møbelverksted<br>Lysvik, since 2009</p>
     <p class="c23 lead hero__lead" data-lines data-manual>Plain furniture for everyday homes, built by 26 people on the west coast and <strong>repaired free for ten years.</strong></p>
@@ -166,14 +167,16 @@ ${marquee(['Lysvik', 37, 'Fjellheim', 38, 'Havøy', 39, 'Free coffee', 42, 'Sit 
   mount(root) {
     // Fit HVERDAG to the content width
     const word = qs('.hero__fit', root);
-    fitText(word, () => (innerWidth >= 1024 ? innerWidth - (130 * innerWidth) / 1440 : innerWidth - 40));
+    fitText(word, () => (innerWidth >= 1024 ? innerWidth * 0.66 : innerWidth - 32));
+    fitText(qs('.hero__fit2', root), () => (innerWidth >= 1024 ? innerWidth * 0.44 : innerWidth * 0.62));
 
     // Hero: image deepens and letters lift as you leave
     if (!env.reduced) {
       const hero = qs('[data-hero]', root);
       gsap.to(qs('.hero__bg img', hero), { scale: 1.12, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
       gsap.to(qs('.hero__veil', hero), { opacity: 0.75, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
-      gsap.to(qs('.hero__word', hero), { yPercent: -35, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
+      gsap.to(qs('.hero__word', hero), { yPercent: -45, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
+      gsap.to(qs('.hero__rute', hero), { yPercent: 30, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
     }
 
     measureScene(root);

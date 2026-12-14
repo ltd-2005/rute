@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Sustainability, RUTE</title>
+    <meta name="description" content="Where our wood and wool come from, and what happens to the offcuts." />
+    <meta name="theme-color" content="#f6f6f2" />
+    <meta property="og:title" content="Sustainability, RUTE" />
+    <meta property="og:description" content="Where our wood and wool come from, and what happens to the offcuts." />
+    <meta property="og:image" content="images/img-01.jpg" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <script>
+      (function () {
+        var h = document.documentElement, s = sessionStorage, r = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        h.classList.add('js');
+        if (r) return;
+        if (s.getItem('rute-tx')) h.classList.add('tx');
+        else if (!s.getItem('rute-seen')) h.classList.add('first');
+      })();
+    </script>
+    <style>html{background:#f6f6f2}html.first body,html.tx body{background:#dedfd9}</style>
+  </head>
+  <body data-page="sustainability">
+    <div id="app"></div>
+    <noscript><p style="padding:40px;font-family:sans-serif">RUTE Møbelverksted, Kaivegen 14, 5970 Lysvik. hei@rute.no, +47 55 31 20 09.</p></noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

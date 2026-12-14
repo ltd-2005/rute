@@ -1,0 +1,314 @@
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { gsap, ScrollTrigger, env } from './motion';
+import { BASE } from './lib';
+
+/**
+ * 3D objects. Each one is a low-poly stand-in until a real model arrives.
+ * To swap one in, drop the file into public/models/ and put its name here,
+ * e.g. sofa: 'sofa.glb'. It is centred and scaled to the same footprint.
+ */
+export const MODEL_FILES: Partial<Record<Kind, string>> = {
+  // sofa: 'sofa.glb',
+};
+
+export type Kind = 'sofa' | 'chair' | 'stool' | 'lamp' | 'shelf' | 'table';
+
+const C = {
+  wool: '#4f5d46',
+  woolDark: '#435039',
+  oak: '#a9743f',
+  ash: '#d6c3a0',
+  pine: '#d9b77e',
+  birch: '#e6d5b0',
+  linen: '#ece4d2',
+  ink: '#2a2a27',
+};
+
+const mat = (c: string, rough = 0.85) => new THREE.MeshStandardMaterial({ color: c, roughness: rough, metalness: 0, flatShading: true });
+const box = (w: number, h: number, d: number, m: THREE.Material, r = 0.02, seg = 2) =>
+  new THREE.Mesh(new RoundedBoxGeometry(w, h, d, seg, r), m);
+const at = (o: THREE.Object3D, x: number, y: number, z: number) => (o.position.set(x, y, z), o);
+
+function buildSofa(): THREE.Group {
+  const g = new THREE.Group();
+  const wool = mat(C.wool, 0.95);
+  const woolD = mat(C.woolDark, 0.95);
+  const oak = mat(C.oak, 0.6);
+  g.add(at(box(2.14, 0.2, 0.92, woolD, 0.04), 0, 0.22, 0));
+  for (let i = -1; i <= 1; i++) {
+    const seat = box(0.66, 0.17, 0.76, wool, 0.07, 3);
+    g.add(at(seat, i * 0.67, 0.41, 0.06));
+    const back = box(0.66, 0.46, 0.2, wool, 0.08, 3);
+    back.rotation.x = -0.16;
+    g.add(at(back, i * 0.67, 0.68, -0.33));
+  }
+  for (const s of [-1, 1]) g.add(at(box(0.16, 0.5, 0.92, woolD, 0.06, 3), s * 1.07, 0.37, 0));
+  g.add(at(box(2.14, 0.5, 0.14, woolD, 0.04), 0, 0.53, -0.4));
+  for (const x of [-1, 1]) for (const z of [-1, 1]) {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.022, 0.13, 6), oak);
+    g.add(at(leg, x * 0.98, 0.065, z * 0.36));
+  }
+  return g;
+}
+
+function buildChair(): THREE.Group {
+  const g = new THREE.Group();
+  const ash = mat(C.ash, 0.7);
+  const cord = mat('#c9b48c', 0.95);
+  for (const x of [-1, 1]) {
+    g.add(at(box(0.04, 0.45, 0.04, ash, 0.008, 1), x * 0.2, 0.225, 0.19));
+    const post = box(0.04, 0.82, 0.04, ash, 0.008, 1);
+    post.rotation.x = -0.08;
+    g.add(at(post, x * 0.2, 0.41, -0.2));
+  }
+  g.add(at(box(0.44, 0.035, 0.42, cord, 0.01, 1), 0, 0.45, 0));
+  const rail = box(0.46, 0.08, 0.03, ash, 0.01, 1);
+  rail.rotation.x = -0.12;
+  g.add(at(rail, 0, 0.74, -0.24));
+  g.add(at(box(0.42, 0.025, 0.025, ash, 0.006, 1), 0, 0.56, -0.22));
+  for (const z of [-1, 1]) g.add(at(box(0.4, 0.025, 0.025, ash, 0.006, 1), 0, 0.16, z * 0.19));
+  return g;
+}
+
+function buildStool(): THREE.Group {
+  const g = new THREE.Group();
+  const b = mat(C.birch, 0.6);
+  g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.04, 14), b), 0, 0.46, 0));
+  for (let i = 0; i < 3; i++) {
+    const a = (i / 3) * Math.PI * 2;
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 0.48, 6), b);
+    leg.position.set(Math.cos(a) * 0.12, 0.22, Math.sin(a) * 0.12);
+    leg.rotation.z = Math.cos(a) * -0.14;
+    leg.rotation.x = Math.sin(a) * 0.14;
+    g.add(leg);
+  }
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.135, 0.011, 4, 18), b);
+  ring.rotation.x = Math.PI / 2;
+  g.add(at(ring, 0, 0.17, 0));
+  return g;
+}
+
+function buildLamp(): THREE.Group {
+  const g = new THREE.Group();
+  const ash = mat(C.ash, 0.6);
+  const linen = new THREE.MeshStandardMaterial({ color: C.linen, roughness: 1, flatShading: true, side: THREE.DoubleSide, emissive: '#f3d9a4', emissiveIntensity: 0.35 });
+  g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.04, 12), mat(C.ink, 0.5)), 0, 0.02, 0));
+  g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1.3, 6), ash), 0, 0.67, 0));
+  g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.26, 0.3, 10, 1, true), linen), 0, 1.38, 0));
+  const bulb = new THREE.PointLight('#ffd9a0', 1.2, 2.5);
+  g.add(at(bulb, 0, 1.3, 0));
+  return g;
+}
+
+function buildShelf(): THREE.Group {
+  const g = new THREE.Group();
+  const p = mat(C.pine, 0.8);
+  for (const x of [-0.6, 0, 0.6]) {
+    g.add(at(box(0.035, 1.9, 0.035, p, 0.005, 1), x, 0.95, 0.14));
+    g.add(at(box(0.035, 1.9, 0.035, p, 0.005, 1), x, 0.95, -0.14));
+  }
+  for (const y of [0.12, 0.6, 1.08, 1.56]) g.add(at(box(1.26, 0.03, 0.32, p, 0.005, 1), 0, y, 0));
+  // a few things on the shelves
+  const ink = mat('#6d6a62', 0.9);
+  for (let i = 0; i < 9; i++) g.add(at(box(0.04, 0.26 + (i % 3) * 0.04, 0.2, i % 2 ? ink : mat('#b9b1a1', 0.9), 0.004, 1), -0.5 + i * 0.05, 0.75 + (i % 3) * 0.02, 0));
+  g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.06, 0.18, 8), mat('#8b8f7e', 0.7)), 0.35, 1.68, 0));
+  return g;
+}
+
+function buildTable(): THREE.Group {
+  const g = new THREE.Group();
+  const o = mat(C.oak, 0.6);
+  g.add(at(box(2.2, 0.045, 0.9, o, 0.01, 1), 0, 0.74, 0));
+  for (const x of [-1, 1]) for (const z of [-1, 1]) g.add(at(box(0.06, 0.72, 0.06, o, 0.01, 1), x * 1.0, 0.36, z * 0.36));
+  for (const z of [-1, 1]) g.add(at(box(1.94, 0.07, 0.03, o, 0.005, 1), 0, 0.68, z * 0.36));
+  return g;
+}
+
+const BUILD: Record<Kind, () => THREE.Group> = {
+  sofa: buildSofa,
+  chair: buildChair,
+  stool: buildStool,
+  lamp: buildLamp,
+  shelf: buildShelf,
+  table: buildTable,
+};
+
+export interface ModelOpts {
+  rotY?: number; // resting angle
+  tiltX?: number;
+  follow?: number; // how far it turns toward the pointer (radians)
+  scroll?: number; // extra turn across the host's scroll range
+  drag?: boolean; // turn by dragging
+  zoom?: number;
+  autoSpin?: number;
+  intro?: 'drop' | 'rise' | 'none';
+  introDelay?: number;
+}
+
+/** Mount a 3D object into `host` (absolutely positioned element). Returns a controller. */
+export function mountModel(host: HTMLElement, kind: Kind, o: ModelOpts = {}) {
+  const test = document.createElement('canvas');
+  if (!(test.getContext('webgl2') || test.getContext('webgl'))) {
+    host.classList.add('no-webgl');
+    return null;
+  }
+  const renderer = new THREE.WebGLRenderer({ antialias: !env.lowPower, alpha: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, env.lowPower ? 1.25 : 1.75));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  host.appendChild(renderer.domElement);
+  renderer.domElement.setAttribute('aria-hidden', 'true');
+
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(28, 1, 0.1, 50);
+  scene.add(new THREE.HemisphereLight('#fff7ea', '#8a8578', 1.6));
+  const key = new THREE.DirectionalLight('#fff3df', 2.4);
+  key.position.set(3, 5, 4);
+  scene.add(key);
+  const rim = new THREE.DirectionalLight('#dfe6ff', 0.8);
+  rim.position.set(-4, 2, -3);
+  scene.add(rim);
+
+  // Soft contact shadow
+  const sh = document.createElement('canvas');
+  sh.width = sh.height = 128;
+  const sx = sh.getContext('2d')!;
+  const gr = sx.createRadialGradient(64, 64, 4, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(0,0,0,0.42)');
+  gr.addColorStop(1, 'rgba(0,0,0,0)');
+  sx.fillStyle = gr;
+  sx.fillRect(0, 0, 128, 128);
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sh), transparent: true, depthWrite: false }));
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.position.y = 0.002;
+
+  const pivot = new THREE.Group();
+  const holder = new THREE.Group();
+  pivot.add(holder);
+  scene.add(pivot);
+  pivot.add(shadow);
+
+  const fit = (obj: THREE.Object3D) => {
+    holder.clear();
+    const b = new THREE.Box3().setFromObject(obj);
+    const size = b.getSize(new THREE.Vector3());
+    const ctr = b.getCenter(new THREE.Vector3());
+    obj.position.x -= ctr.x;
+    obj.position.z -= ctr.z;
+    obj.position.y -= b.min.y;
+    holder.add(obj);
+    shadow.scale.set(size.x * 1.5, size.z * 1.9 + 0.3, 1);
+    const radius = Math.max(size.x, size.y * 1.1, size.z) * 0.62;
+    const dist = (radius / Math.tan((cam.fov * Math.PI) / 360)) * (o.zoom ?? 1.25);
+    cam.position.set(0, size.y * 0.55 + dist * 0.28, dist);
+    cam.lookAt(0, size.y * 0.42, 0);
+  };
+  fit(BUILD[kind]());
+
+  const file = MODEL_FILES[kind];
+  if (file) {
+    new GLTFLoader().load(`${BASE}models/${file}`, (gltf) => fit(gltf.scene), undefined, () => {});
+  }
+
+  const state = { rx: o.tiltX ?? 0.05, ry: o.rotY ?? -0.5, px: 0, py: 0, scroll: 0, drag: 0, spin: 0 };
+  const cur = { rx: state.rx, ry: state.ry };
+
+  const onMove = (e: PointerEvent) => {
+    state.px = (e.clientX / innerWidth) * 2 - 1;
+    state.py = (e.clientY / innerHeight) * 2 - 1;
+  };
+  window.addEventListener('pointermove', onMove, { passive: true });
+
+  if (o.drag) {
+    let down = false;
+    let lx = 0;
+    host.style.pointerEvents = 'auto';
+    host.style.cursor = 'grab';
+    host.addEventListener('pointerdown', (e) => {
+      down = true;
+      lx = e.clientX;
+      host.setPointerCapture(e.pointerId);
+      host.style.cursor = 'grabbing';
+    });
+    host.addEventListener('pointermove', (e) => {
+      if (!down) return;
+      state.drag += (e.clientX - lx) * 0.01;
+      lx = e.clientX;
+    });
+    const up = () => {
+      down = false;
+      host.style.cursor = 'grab';
+    };
+    host.addEventListener('pointerup', up);
+    host.addEventListener('pointercancel', up);
+  }
+
+  if (o.scroll && !env.reduced) {
+    ScrollTrigger.create({
+      trigger: host.closest('section') || host,
+      start: 'top bottom',
+      end: 'bottom top',
+      onUpdate: (st) => (state.scroll = (st.progress - 0.5) * (o.scroll ?? 0)),
+    });
+  }
+
+  const resize = () => {
+    const w = host.clientWidth || 1;
+    const h = host.clientHeight || 1;
+    renderer.setSize(w, h, false);
+    cam.aspect = w / h;
+    cam.updateProjectionMatrix();
+  };
+  new ResizeObserver(resize).observe(host);
+  resize();
+
+  let visible = true;
+  new IntersectionObserver((en) => (visible = en[0].isIntersecting), { rootMargin: '100px' }).observe(host);
+
+  let last = performance.now();
+  const follow = env.reduced ? 0 : o.follow ?? 0.45;
+  const tick = () => {
+    const now = performance.now();
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (!visible || document.hidden) return;
+    state.spin += (o.autoSpin ?? 0) * dt;
+    const k = 1 - Math.exp(-dt * 4);
+    cur.ry += (state.ry + state.px * follow + state.scroll + state.drag + state.spin - cur.ry) * k;
+    cur.rx += (state.rx + state.py * follow * 0.25 - cur.rx) * k;
+    pivot.rotation.y = cur.ry;
+    pivot.rotation.x = cur.rx;
+    renderer.render(scene, cam);
+  };
+  gsap.ticker.add(tick);
+
+  // Entrance
+  const intro = () => {
+    if (env.reduced || o.intro === 'none') return;
+    const fromY = o.intro === 'rise' ? -0.6 : 0.9;
+    gsap.fromTo(pivot.position, { y: fromY }, { y: 0, duration: 1.8, ease: 'expo.out', delay: o.introDelay ?? 0 });
+    gsap.fromTo(pivot.scale, { x: 0.82, y: 0.82, z: 0.82 }, { x: 1, y: 1, z: 1, duration: 1.8, ease: 'expo.out', delay: o.introDelay ?? 0 });
+    gsap.fromTo(state, { ry: (o.rotY ?? -0.5) - 1.6 }, { ry: o.rotY ?? -0.5, duration: 2.2, ease: 'expo.out', delay: o.introDelay ?? 0 });
+    gsap.fromTo(renderer.domElement, { opacity: 0 }, { opacity: 1, duration: 0.8, delay: o.introDelay ?? 0 });
+  };
+
+  return { intro, state, pivot, renderer };
+}
+
+/** Mount every [data-model] holder in a root. Intro plays when the holder scrolls in. */
+export function mountModels(root: ParentNode) {
+  root.querySelectorAll<HTMLElement>('[data-model]').forEach((el) => {
+    const kind = el.dataset.model as Kind;
+    const opts: ModelOpts = JSON.parse(el.dataset.opts || '{}');
+    const m = mountModel(el, kind, { intro: 'drop', ...opts });
+    if (!m) return;
+    if (el.hasAttribute('data-manual')) {
+      (el as HTMLElement & { _intro?: () => void })._intro = m.intro;
+      return;
+    }
+    ScrollTrigger.create({ trigger: el, start: 'top 85%', once: true, onEnter: m.intro });
+  });
+}

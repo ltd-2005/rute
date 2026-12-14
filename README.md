@@ -1,0 +1,53 @@
+# RUTE Møbelverksted
+
+Website for RUTE, a fictional furniture workshop in the invented town of Lysvik on the Norwegian west coast. One main page with 10 sections and 12 nested pages, built to follow the Obys "Grids S03" grid, palette, bars, rail and timings.
+
+## Run it
+
+```
+npm install
+npm run dev       # local dev server
+npm run build     # type check and build into dist/
+npm run preview   # serve the built site on http://localhost:4173
+```
+
+The built `dist/` folder is plain static files with relative paths, so it works from any folder or a GitHub Pages project URL.
+
+## Publish on GitHub Pages
+
+1. Push this folder to the `main` branch of your repository.
+2. In the repository, open Settings > Pages and set Source to "GitHub Actions".
+3. The workflow in `.github/workflows/deploy.yml` builds and deploys on every push to `main`.
+
+## Pages
+
+| File | Page |
+| --- | --- |
+| index.html | Home: hero, collections index, collection bars, measuring scene, falling sentence, rooms accordion, product cards, journal, showrooms, footer |
+| story.html | Our story |
+| workshop.html | Workshop |
+| collections.html | Collections |
+| product.html | Product (Ask dining chair) |
+| rooms.html | Rooms |
+| journal.html | Journal |
+| article.html | Journal story |
+| services.html | Services |
+| showrooms.html | Showrooms |
+| sustainability.html | Sustainability |
+| gallery.html | Gallery |
+| contact.html | Contact |
+
+## Swapping in real photos
+
+There are exactly 50 image files, `public/images/img-01.jpg` to `img-50.jpg`. Each placeholder shows its code, a short description and its aspect ratio. Replace a file with your photo under the same name and keep the same aspect ratio (16:9, 3:2, 4:5, 1:1 or 21:9). The list of what each image should show is in `src/data.ts` under `images`. Add `?chips` to any page URL to show the code of every image on that page.
+
+## Swapping in real 3D models
+
+The sofa, chair, stool, lamp, shelf and table are low-poly placeholders built in `src/three.ts`. To use a real model, put a `.glb` file in `public/models/` and name it in `MODEL_FILES` at the top of `src/three.ts`, for example `sofa: 'sofa.glb'`. The model is scaled to fit the same space and keeps the pointer, scroll and drag behaviour.
+
+## Notes
+
+- All copy, names and numbers live in `src/data.ts` and the page files in `src/pages/`.
+- Every action button is a decoy. "Add to basket" counts up the basket in the header for the visit, other buttons only animate, and the contact form sends nothing.
+- Two fonts: Schibsted Grotesk and IBM Plex Mono, self-hosted through @fontsource.
+- Motion: GSAP with ScrollTrigger, SplitText and Flip, Lenis smooth scroll, three.js. With reduced motion turned on, every animation shows its end state.

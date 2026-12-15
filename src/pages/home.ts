@@ -4,6 +4,9 @@ import { ph, btn, link, barRow, qs, qsa } from '../lib';
 import { gsap, ScrollTrigger, Flip, env, SplitText, padMasks } from '../motion';
 import { fitText, openStatus, scrubWords, accordion, productCards, filterCards, journalPreview, initAccordions, initJournalPreview } from './shared';
 import type { Page } from './types';
+import { mountHeroRoom } from '../hero-room';
+
+let heroRoom: ReturnType<typeof mountHeroRoom> | null = null;
 
 const layout = [
   // bar span, title column, image column, image options
@@ -20,11 +23,11 @@ export const home: Page = {
   render() {
     return `
 <section class="hero glow-host" data-hero aria-label="Introduction">
-  <div class="hero__bg"><div class="hero__pan" data-px="-14">${ph(1, { cls: 'ph--fill', r: 'none', par: 0, eager: true, ripple: false })}</div><div class="hero__veil"></div><div class="hero__light" aria-hidden="true"></div></div>
+  <div class="hero__bg"><div class="hero__pan" data-px="-14">${ph(1, { cls: 'ph--fill', r: 'none', par: 0, eager: true, ripple: false })}</div><canvas class="hero__room" aria-hidden="true"></canvas><div class="hero__veil"></div></div>
   <div class="glow"></div>
   <h1 class="hero__word"><span class="sr">RUTE, everyday furniture from Lysvik</span><span class="hero__fit" data-chars data-manual aria-hidden="true">HVERDAG</span></h1>
   <p class="hero__rute" aria-hidden="true"><span class="hero__fit2" data-chars data-manual>RUTE</span></p>
-  <div class="three hero__sofa" data-model="sofa" data-manual data-opts='{"rotY":-0.62,"tiltX":0.08,"follow":0.7,"scroll":1.4,"zoom":0.47,"zoomM":0.8,"spot":true,"noFloor":true}'></div>
+  <div class="hero__fg" aria-hidden="true"><canvas class="hero__couch"></canvas></div>
   <div class="hero__foot wrap g4">
     <p class="c1 small" data-lines data-manual>RUTE Møbelverksted<br>Lysvik, since 2009</p>
     <p class="c23 lead hero__lead" data-lines data-manual>Plain furniture for everyday homes, built by 26 people on the west coast and <strong>repaired free for ten years.</strong></p>
@@ -169,11 +172,13 @@ ${marquee(['Lysvik', 37, 'Fjellheim', 38, 'Havøy', 39, 'Free coffee', 42, 'Sit 
     const word = qs('.hero__fit', root);
     fitText(word, () => (innerWidth >= 1024 ? innerWidth * 0.66 : innerWidth - 32));
     fitText(qs('.hero__fit2', root), () => (innerWidth >= 1024 ? innerWidth * 0.44 : innerWidth * 0.62));
+    heroRoom = mountHeroRoom(qs('[data-hero]', root));
+    initGlare(qs('[data-hero]', root));
 
     // Hero: image deepens and letters lift as you leave
     if (!env.reduced) {
       const hero = qs('[data-hero]', root);
-      gsap.to(qs('.hero__bg img', hero), { scale: 1.12, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
+      ScrollTrigger.create({ trigger: hero, start: 'top top', end: 'bottom top', onUpdate: (st) => heroRoom?.setScroll?.(st.progress) });
       gsap.to(qs('.hero__veil', hero), { opacity: 0.75, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
       gsap.to(qs('.hero__word', hero), { yPercent: -45, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
       gsap.to(qs('.hero__rute', hero), { yPercent: 30, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
@@ -198,8 +203,7 @@ ${marquee(['Lysvik', 37, 'Fjellheim', 38, 'Havøy', 39, 'Free coffee', 42, 'Sit 
     }
     playManual(hero);
     if (!env.reduced) gsap.from(qs('.hero__cta', hero), { opacity: 0, y: 40, duration: 1.4, ease: 'expo.out', delay: 0.7 });
-    const sofa = qs('.hero__sofa', hero) as HTMLElement & { _intro?: () => void };
-    setTimeout(() => sofa._intro?.(), 350);
+    heroRoom?.intro();
   },
 };
 
@@ -317,4 +321,41 @@ function fallScene(root: HTMLElement) {
     .to({}, { duration: 0.4 });
   void Flip;
   void ScrollTrigger;
+}
+
+/** The title letters catch a soft glare that follows the pointer. */
+function initGlare(hero: HTMLElement) {
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches || env.reduced) return;
+  let chars: HTMLElement[] = [];
+  let hr = hero.getBoundingClientRect();
+  const measure = () => {
+    hr = hero.getBoundingClientRect();
+    chars = qsa<HTMLElement>('.hero__fit, .hero__fit2', hero).flatMap((w) => {
+      const leaves = qsa<HTMLElement>('*', w).filter((e) => !e.children.length && e.textContent?.trim());
+      return leaves.length ? leaves : [w];
+    });
+    chars.forEach((c) => {
+      const r = c.getBoundingClientRect();
+      c.classList.add('gl');
+      c.style.setProperty('--cx', `${(r.left - hr.left).toFixed(0)}px`);
+      c.style.setProperty('--cy', `${(r.top - hr.top).toFixed(0)}px`);
+    });
+  };
+  let tx = -2000, ty = -2000, x = tx, y = ty, ready = false;
+  hero.addEventListener('pointermove', (e) => {
+    if (!ready) { measure(); ready = true; x = tx = e.clientX - hr.left; y = ty = e.clientY - hr.top; }
+    tx = e.clientX - hr.left;
+    ty = e.clientY - hr.top;
+  }, { passive: true });
+  hero.addEventListener('pointerleave', () => { tx = -2000; ty = -2000; });
+  window.addEventListener('resize', () => (ready = false));
+  ScrollTrigger.create({ trigger: hero, start: 'top top', end: 'bottom top', onUpdate: () => (ready = false) });
+  gsap.ticker.add(() => {
+    if (!ready || (Math.abs(tx - x) < 0.5 && Math.abs(ty - y) < 0.5)) return;
+    const k = tx < -1000 || x < -1000 ? 1 : 0.18;
+    x += (tx - x) * k;
+    y += (ty - y) * k;
+    hero.style.setProperty('--gx', `${x.toFixed(1)}px`);
+    hero.style.setProperty('--gy', `${y.toFixed(1)}px`);
+  });
 }

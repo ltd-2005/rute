@@ -114,11 +114,6 @@
 .cards { row-gap: calc(60 * var(--s)); }
 .card { position: relative; display: grid; gap: 10px; align-content: start; }
 .card__media { position: relative; display: block; }
-.card__alt { position: absolute; inset: 0; clip-path: inset(100% 0% 0% 0%); transition: clip-path 0.9s var(--settle); }
-.card__alt .ph { position: absolute; inset: 0; aspect-ratio: auto; }
-.card__alt img { transform: scale(1.15); transition: transform 1.3s var(--settle); }
-.card:hover .card__alt, .card:focus-within .card__alt { clip-path: inset(0% 0% 0% 0%); }
-.card:hover .card__alt img, .card:focus-within .card__alt img { transform: scale(1); }
 .card__meta { display: flex; justify-content: space-between; gap: 10px; }
 .card__more { display: grid; color: var(--mute); overflow: clip; }
 .card__more span { transform: translateY(105%); transition: transform 0.7s var(--settle); }

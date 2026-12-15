@@ -179,7 +179,7 @@ html::-webkit-scrollbar { display: none; }
 .fall__big { padding-top: 0.2em; }
 .tl__year { height: 1.25em; }
 .tl__year span { top: 0.12em; }
-.mw > span { padding: 0.18em 0 0.12em; }
+.mw > span { padding: 0.26em 0 0.2em; margin: -0.08em 0; }
 .panel__word { padding-top: 0.16em; }
 .card__more { padding-top: 0.12em; }
 

@@ -110,8 +110,7 @@ export function productCards(list: Product[], max = 8) {
     .map(
       (p) => `<article class="card keep-half" data-kind="${p.kind}" data-up>
       <a class="card__media" href="product.html" data-cursor="View" aria-label="${p.name}, ${p.price} kr">
-        ${ph(p.img, { ratio: '4/5', r: 'up', par: 0, ripple: false })}
-        <span class="card__alt" aria-hidden="true">${ph(p.alt, { ratio: '4/5', r: 'none', par: 0, ripple: false })}</span>
+        ${ph(p.img, { ratio: '4/5', r: 'up', par: 0 })}
       </a>
       <div class="card__meta small"><a class="u" href="product.html">${p.name}</a><span>${p.price} kr</span></div>
       <p class="card__more mono"><span>${p.dims}</span><span>${p.material}</span></p>

@@ -24,6 +24,8 @@ const WIN = { z: 2.0, half: 1.0, sill: 0.6, head: 3.0, transom: 2.3 };
 const SUN = new THREE.Vector3(1.3, -0.55, -1);
 
 /** muted grade shared with the photos: low saturation, lifted blacks, warm highlights */
+const MARGIN = 1.12; // the baked room is 12% larger than the screen so it can drift
+const GRADE = 'saturate(0.7) contrast(1.12) brightness(1.03) sepia(0.05)';
 const grade = (src: HTMLCanvasElement, dst: CanvasRenderingContext2D, w: number, h: number) => {
   // the muted grade itself is a CSS filter on the canvas, applied by the compositor
   dst.drawImage(src, 0, 0, src.width, src.height, 0, 0, w, h);
@@ -330,7 +332,7 @@ export function mountHeroRoom(hero: HTMLElement) {
   const { room, occluders } = buildRoom(() => {
     texLeft--;
     dirty = true;
-    if (!texLeft) { shadowsDirty = true; roomReady = true; bg.classList.add('is-in'); }
+    if (!texLeft) { shadowsDirty = true; roomReady = true; needBake = true; bg.classList.add('is-in'); }
   });
   scene.add(room, occluders);
   const front = new THREE.Group(); // drawn over HVERDAG: the couch and the vase
@@ -398,61 +400,102 @@ export function mountHeroRoom(hero: HTMLElement) {
     if (!w || !h || (w === W && h === H)) return;
     W = w; H = h;
     renderer.setSize(w, h, false);
-    rays.setSize(w, h);
-    bg.width = Math.round(w * dpr);
-    bg.height = Math.round(h * dpr);
     cam.aspect = w / h;
+    needBake = true;
     place();
     cam.updateProjectionMatrix();
     dirty = true;
   };
 
-    const p0 = new THREE.Vector3(), p1 = new THREE.Vector3();
+  const p0 = new THREE.Vector3(), p1 = new THREE.Vector3();
   // a point on the sunlit wall, and one a metre back along the beam towards the window
   const beamB = new THREE.Vector3(LEFT_X + 1.3 * WIN.z, (WIN.sill + WIN.head) / 2 - 0.55 * WIN.z, WALL_Z);
   const beamA = beamB.clone().addScaledVector(SUN, -1);
-  const draw = () => {
-    cam.position.set(base.x + cur.px * 0.28, base.y - cur.py * 0.12 + cur.scroll * 0.3, base.z + cur.intro * 0.8 - cur.scroll * 0.35);
-    look.set(base.x * (base.lookZ === WALL_Z ? 0.6 : 1) + cur.px * 0.05, base.lookY, base.lookZ);
-    cam.lookAt(look);
+
+  // The room (walls, floor, window light, god rays, the couch's shadows) is rendered ONCE into
+  // the canvas behind HVERDAG, a little larger than the screen. When the camera drifts with the
+  // pointer, scroll or intro, that picture is only shifted and scaled by the compositor so the
+  // back wall stays exactly where the live camera would put it. Each frame the GPU draws the
+  // couch and the vase alone.
+  const bakeCam = new THREE.PerspectiveCamera(34, 1, 0.05, 40);
+  let needBake = true;
+  const pose = (c: THREE.PerspectiveCamera, px: number, py: number, sc: number, intro: number) => {
+    c.position.set(base.x + px * 0.28, base.y - py * 0.12 + sc * 0.3, base.z + intro * 0.8 - sc * 0.35);
+    look.set(base.x * (base.lookZ === WALL_Z ? 0.6 : 1) + px * 0.05, base.lookY, base.lookZ);
+    c.lookAt(look);
+  };
+  const bake = () => {
+    const bw = Math.round(W * MARGIN), bh = Math.round(H * MARGIN);
+    pose(bakeCam, 0, 0, 0, 0);
+    bakeCam.fov = (2 * Math.atan(MARGIN * Math.tan((cam.fov * Math.PI) / 360)) * 180) / Math.PI;
+    bakeCam.aspect = cam.aspect;
+    bakeCam.updateProjectionMatrix();
+    bakeCam.updateMatrixWorld();
+    renderer.setSize(bw, bh, false);
+    rays.setSize(bw, bh);
+    renderer.setClearColor(0x000000, 0);
     if (shadowsDirty) {
-      // one shadow pass with everything in it, reused by both layers
+      // one shadow pass with everything in it; the couch keeps using it every frame
       renderer.shadowMap.needsUpdate = true;
       renderer.setRenderTarget(null);
-      renderer.render(scene, cam);
+      renderer.render(scene, bakeCam);
       shadowsDirty = false;
     }
-    renderer.setClearColor(0x000000, 0);
-    const withRays = roomReady;
-    if (withRays) {
-      // the sunbeam's direction on screen: from the window side towards the lit wall
-      p0.copy(beamA).project(cam);
-      p1.copy(beamB).project(cam);
-      rays.streak.uniforms.uDir.value.set(p1.x - p0.x, p1.y - p0.y).normalize().multiplyScalar(0.0105);
-      renderer.setRenderTarget(rays.maskRT);
-      renderer.clear();
-      renderer.render(scene, cam);
-      renderer.setRenderTarget(rays.raysRT);
-      renderer.render(rays.streakScene, rays.cam);
-      renderer.setRenderTarget(null);
-    }
+    // god rays: a small render of the bright parts, streaked along the sunbeam on screen
+    p0.copy(beamA).project(bakeCam);
+    p1.copy(beamB).project(bakeCam);
+    rays.streak.uniforms.uDir.value.set(p1.x - p0.x, p1.y - p0.y).normalize().multiplyScalar(0.0105);
+    renderer.setRenderTarget(rays.maskRT);
+    renderer.clear();
+    renderer.render(scene, bakeCam);
+    renderer.setRenderTarget(rays.raysRT);
+    renderer.render(rays.streakScene, rays.cam);
+    renderer.setRenderTarget(null);
     renderer.autoClear = false;
     renderer.clear();
-    if (roomReady) {
-      front.visible = false;
-      renderer.render(scene, cam);
-      if (withRays) renderer.render(rays.roomAdd, rays.cam);
-      grade(renderer.domElement, ctx2d, bg.width, bg.height);
-      front.visible = true;
-    }
+    front.visible = false;
+    renderer.render(scene, bakeCam);
+    renderer.render(rays.roomAdd, rays.cam);
+    front.visible = true;
+    renderer.autoClear = true;
+    bg.width = Math.round(bw * dpr);
+    bg.height = Math.round(bh * dpr);
+    ctx2d.filter = GRADE;
+    grade(renderer.domElement, ctx2d, bg.width, bg.height);
+    ctx2d.filter = 'none';
+    renderer.setSize(W, H, false);
+    needBake = false;
+  };
+  // where two points on the back wall land on screen, for the baked camera and the live one
+  const wa = new THREE.Vector3(), wb = new THREE.Vector3();
+  const onScreen = (c: THREE.Camera, v: THREE.Vector3, x: number, y: number, sw: number, sh: number) => {
+    v.set(x, y, WALL_Z).project(c);
+    return [((v.x + 1) / 2) * sw, ((1 - v.y) / 2) * sh];
+  };
+  let lastT = '';
+  const follow = () => {
+    const [a1x, a1y] = onScreen(bakeCam, wa, -1.6, 1.3, W * MARGIN, H * MARGIN);
+    const [a2x, a2y] = onScreen(bakeCam, wb, 2.2, 0.4, W * MARGIN, H * MARGIN);
+    const [b1x, b1y] = onScreen(cam, wa, -1.6, 1.3, W, H);
+    const [b2x, b2y] = onScreen(cam, wb, 2.2, 0.4, W, H);
+    const k = Math.hypot(b2x - b1x, b2y - b1y) / Math.max(1e-3, Math.hypot(a2x - a1x, a2y - a1y));
+    const off = ((MARGIN - 1) / 2);
+    const tx = b1x + off * W - k * a1x, ty = b1y + off * H - k * a1y;
+    const t = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${k.toFixed(5)})`;
+    if (t !== lastT) { bg.style.transform = t; lastT = t; }
+  };
+  const draw = () => {
+    pose(cam, cur.px, cur.py, cur.scroll, cur.intro);
+    cam.updateMatrixWorld();
+    if (roomReady && needBake) bake();
+    if (roomReady) follow();
+    renderer.setClearColor(0x000000, 0);
     renderer.clear();
     if (couchReady) {
       room.visible = false;
       renderer.render(scene, cam);
-      if (withRays) renderer.render(rays.couchAdd, rays.cam);
       room.visible = true;
     }
-    renderer.autoClear = true;
   };
 
   // the couch
@@ -504,6 +547,7 @@ export function mountHeroRoom(hero: HTMLElement) {
     pm.dispose();
     couchReady = true;
     shadowsDirty = true;
+    needBake = true;
     dirty = true;
     fg.classList.add('is-in');
   }).catch(() => {});

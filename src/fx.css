@@ -241,7 +241,8 @@ html::-webkit-scrollbar { display: none; }
 }
 
 /* Hero room: modelled room behind HVERDAG, couch between HVERDAG and RUTE */
-.hero__room { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; opacity: 0; transition: opacity 1.2s var(--quiet); filter: saturate(0.7) contrast(1.06) brightness(1.04) sepia(0.05); }
+/* baked once, 12% larger than the hero; only shifted and scaled as the camera drifts (grade baked in) */
+.hero__room { position: absolute; left: -6%; top: -6%; width: 112%; height: 112%; z-index: 0; opacity: 0; transition: opacity 1.2s var(--quiet); transform-origin: 0 0; will-change: transform; }
 .hero__room.is-in { opacity: 1; }
 .hero__dt { z-index: 1; opacity: 0.26; }
 .hero__fg { position: absolute; inset: 0; z-index: 3; pointer-events: none; }

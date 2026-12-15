@@ -63,7 +63,14 @@ const onScreen = (img: HTMLImageElement) => {
 };
 
 // fade in on load, for every photo, including ones added later (lightbox, product wipes)
-document.addEventListener('load', (e) => { const t = e.target as HTMLElement; if (t.tagName === 'IMG') t.classList.add('is-in'); }, true);
+// decode first: a photo that shows before it is decoded paints blank for a frame, which reads as a flicker
+// the first time its section opens. decode() also keeps it ready for when it scrolls in.
+document.addEventListener('load', (e) => {
+  const t = e.target as HTMLImageElement;
+  if (t.tagName !== 'IMG') return;
+  const show = () => t.classList.add('is-in');
+  t.decode ? t.decode().then(show, show) : show();
+}, true);
 document.addEventListener('error', (e) => { const t = e.target as HTMLElement; if (t.tagName === 'IMG') t.classList.add('is-in'); }, true);
 
 /** Call right after the page HTML is inserted, before the browser has laid it out. */

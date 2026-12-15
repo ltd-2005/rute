@@ -59,17 +59,54 @@ function plumeTexture() {
   return t;
 }
 
+// a soft-edged dark rectangle: the floor right under the couch frame, where almost no light gets in
+function boxShadow() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const x = c.getContext('2d')!;
+  x.shadowColor = 'rgba(22,16,11,0.95)';
+  x.shadowBlur = 26;
+  x.shadowOffsetX = 1000;
+  x.fillRect(40 - 1000, 52, 176, 152);
+  return new THREE.CanvasTexture(c);
+}
+
 function contactShadow() {
   const c = document.createElement('canvas');
   c.width = c.height = 128;
   const x = c.getContext('2d')!;
   const g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
-  g.addColorStop(0, 'rgba(30,24,18,0.55)');
-  g.addColorStop(0.55, 'rgba(30,24,18,0.3)');
+  g.addColorStop(0, 'rgba(26,20,15,0.85)');
+  g.addColorStop(0.5, 'rgba(26,20,15,0.45)');
   g.addColorStop(1, 'rgba(30,24,18,0)');
   x.fillStyle = g;
   x.fillRect(0, 0, 128, 128);
   return new THREE.CanvasTexture(c);
+}
+
+// Corner darkening (cheap ambient occlusion): a strip that fades from dark at the
+// crease to clear, laid along each place where two surfaces meet.
+let aoTex: THREE.CanvasTexture | null = null;
+function aoStrip(len: number, wide: number, strength = 0.5) {
+  if (!aoTex) {
+    const c = document.createElement('canvas');
+    c.width = 4; c.height = 128;
+    const x = c.getContext('2d')!;
+    const g = x.createLinearGradient(0, 0, 0, 128);
+    // alphaMap reads the green channel, so the fade is drawn white to black
+    g.addColorStop(0, '#fff');
+    g.addColorStop(0.25, '#737373');
+    g.addColorStop(1, '#000');
+    x.fillStyle = g; x.fillRect(0, 0, 4, 128);
+    aoTex = new THREE.CanvasTexture(c);
+  }
+  // plane: crease along its top edge (v = 1 in uv space maps to canvas top)
+  const m = new THREE.Mesh(
+    new THREE.PlaneGeometry(len, wide),
+    new THREE.MeshBasicMaterial({ color: '#2a2119', alphaMap: aoTex, transparent: true, opacity: strength, depthWrite: false, toneMapped: false, side: THREE.DoubleSide }),
+  );
+  m.renderOrder = 1;
+  return m;
 }
 
 function buildRoom(onTex: () => void) {
@@ -113,6 +150,23 @@ function buildRoom(onTex: () => void) {
   floor.position.set(0.4, 0, WALL_Z + 3.5);
   floor.receiveShadow = true;
   room.add(floor);
+
+  // occlusion in the creases: floor/back wall, floor/left wall, the vertical corner
+  const ao = (mesh: THREE.Mesh, x: number, y: number, z: number, rx: number, ry: number, rz: number) => {
+    mesh.position.set(x, y, z); mesh.rotation.set(rx, ry, rz, 'YXZ'); room.add(mesh);
+  };
+  const W2 = 0.55, Wv = 0.7;
+  // on the floor, fading away from the back wall (crease at the wall)
+  ao(aoStrip(9, W2, 0.42), 0.4, 0.003, WALL_Z + W2 / 2, -Math.PI / 2, 0, 0);
+  // on the back wall, fading upwards from the floor
+  ao(aoStrip(9, Wv, 0.32), 0.4, Wv / 2, WALL_Z + 0.004, Math.PI, 0, 0);
+  // on the floor along the left wall
+  ao(aoStrip(7, W2, 0.4), LEFT_X + W2 / 2, 0.003, WALL_Z + 3.5, -Math.PI / 2, Math.PI / 2, 0);
+  // on the left wall, fading up
+  ao(aoStrip(7, Wv, 0.3), LEFT_X + 0.004, Wv / 2, WALL_Z + 3.5, Math.PI, Math.PI / 2, 0);
+  // the vertical corner, on both walls
+  ao(aoStrip(3.2, 0.6, 0.3), LEFT_X + 0.3, 1.6, WALL_Z + 0.005, 0, 0, Math.PI / 2);
+  ao(aoStrip(3.2, 0.6, 0.3), LEFT_X + 0.005, 1.6, WALL_Z + 0.3, 0, Math.PI / 2, -Math.PI / 2);
 
   // skirting with a small rounded bead on top, along both walls
   const skirtM = new THREE.MeshStandardMaterial({ color: '#d6d1c7', roughness: 0.7 });
@@ -287,8 +341,8 @@ export function mountHeroRoom(hero: HTMLElement) {
   front.add(vase);
 
   // light: soft sky fill, a warm low sun through the window, a faint bounce off the floor
-  scene.add(new THREE.HemisphereLight('#f2ede4', '#b39d84', 1.75));
-  const sun = new THREE.DirectionalLight('#ffe9cc', 12);
+  scene.add(new THREE.HemisphereLight('#f2ede4', '#8f7a64', 1.05));
+  const sun = new THREE.DirectionalLight('#ffe6c4', 15);
   // light falls 1.3 m sideways and 0.55 m down for every metre it travels towards the back wall
   const winC = new THREE.Vector3(LEFT_X, (WIN.sill + WIN.head) / 2, WALL_Z + WIN.z);
   sun.target.position.copy(winC).addScaledVector(SUN, WIN.z);
@@ -299,13 +353,25 @@ export function mountHeroRoom(hero: HTMLElement) {
   sun.shadow.radius = 5;
   sun.shadow.bias = -0.0004;
   scene.add(sun, sun.target);
-  const fill = new THREE.DirectionalLight('#f4ece0', 0.8);
+  const fill = new THREE.DirectionalLight('#f4ece0', 0.45);
   fill.position.set(-2, 3, 4);
   // warm light bouncing in off the window reveal, washing the left of the room
   const splash = new THREE.PointLight('#ffdcb0', 11, 8, 1.5);
   splash.position.set(LEFT_X + 0.5, 1.9, WALL_Z + WIN.z);
   scene.add(splash);
   scene.add(fill);
+  // the daylight from the window, just inside it: this is what throws the couch's and the
+  // vase's shadows across the floor and up the back wall
+  const key = new THREE.SpotLight('#ffe8cc', 22, 12, 0.62, 0.9, 1.1);
+  key.position.set(LEFT_X + 0.35, 1.75, COUCH_Z + 0.9);
+  key.target.position.set(COUCH_X + 0.9, 0.25, COUCH_Z - 0.1);
+  key.castShadow = true;
+  key.shadow.mapSize.set(env.lowPower ? 1024 : 2048, env.lowPower ? 1024 : 2048);
+  Object.assign(key.shadow.camera, { near: 0.3, far: 14 });
+  key.shadow.radius = 7;
+  key.shadow.bias = -0.0006;
+  key.shadow.normalBias = 0.02;
+  scene.add(key, key.target);
   const bounce = new THREE.DirectionalLight('#f2e4cf', 0.35);
   bounce.position.set(1, -1, 3);
   scene.add(bounce);
@@ -413,13 +479,21 @@ export function mountHeroRoom(hero: HTMLElement) {
     turn.rotation.y = base.yaw;
     turn.position.set(COUCH_X, 0, COUCH_Z);
     front.add(turn);
-    // soft contact shadow under it, part of the room layer
-    const sh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: contactShadow(), transparent: true, depthWrite: false }));
-    sh.rotation.x = -Math.PI / 2;
-    sh.rotation.z = 0.22;
-    sh.scale.set(size.x * s * 1.25, size.z * s * 1.6, 1);
-    sh.position.set(COUCH_X, 0.002, COUCH_Z);
-    room.add(sh);
+    // contact shadow under it, drawn with the couch so the couch itself never hides it:
+    // a wide soft pool plus a tight dark core where the frame nearly touches the floor
+    const shTex = contactShadow();
+    const boxTex = boxShadow();
+    const pool = (sx: number, sz: number, op: number, tex = shTex) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: op, depthWrite: false, toneMapped: false }));
+      m.rotation.set(-Math.PI / 2, 0, 0);
+      m.scale.set(size.x * s * sx, size.z * s * sz, 1);
+      m.position.y = 0.002;
+      m.renderOrder = -1;
+      return m;
+    };
+    const shadowRig = new THREE.Group();
+    shadowRig.add(pool(1.3, 1.3, 0.5), pool(1.2, 1.18, 0.85, boxTex));
+    turn.add(shadowRig);
     // light the leather with the room itself
     const pm = new THREE.PMREMGenerator(renderer);
     front.visible = false;

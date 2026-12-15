@@ -240,6 +240,27 @@ export function mountModel(host: HTMLElement, kind: Kind, o: ModelOpts = {}) {
     const dist = (radius / Math.tan((cam.fov * Math.PI) / 360)) * ((innerWidth < 768 ? o.zoomM : undefined) ?? o.zoom ?? 1.25);
     cam.position.set(0, size.y * 0.55 + dist * 0.28, dist);
     cam.lookAt(0, size.y * 0.42, 0);
+    warm();
+  };
+  // Compile shaders and upload textures in idle time as soon as a model arrives, so the
+  // first frame it scrolls into view does not stall (that stall read as a flicker).
+  let warmed = false;
+  const warm = () => {
+    warmed = false;
+    const run = () => {
+      if (warmed) return;
+      warmed = true;
+      try {
+        renderer.compile(scene, cam);
+        scene.traverse((c) => {
+          const m = (c as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+          if (!m) return;
+          for (const t of [m.map, m.normalMap, m.roughnessMap, m.metalnessMap, m.aoMap]) if (t) renderer.initTexture(t);
+        });
+        draw();
+      } catch {}
+    };
+    'requestIdleCallback' in window ? requestIdleCallback(run, { timeout: 1200 }) : setTimeout(run, 200);
   };
   const file = o.file ?? MODEL_FILES[kind];
   if (file) {

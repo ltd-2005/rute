@@ -382,8 +382,6 @@ export function mountHeroRoom(hero: HTMLElement) {
   const look = new THREE.Vector3();
   const base = { x: 0.1, y: 0.8, z: 1.25, lookY: 0.32, lookZ: WALL_Z, fov: 38, yaw: -0.22 };
   let turn: THREE.Group | null = null;
-  const state = { px: 0, py: 0, scroll: 0 };
-  const cur = { px: 0, py: 0, scroll: 0, intro: 1 };
   const place = () => {
     const a = innerWidth / Math.max(1, innerHeight);
     if (a < 0.8) Object.assign(base, { x: 0.26, y: 0.75, z: 2.05, lookY: 0.28, lookZ: COUCH_Z, fov: 50, yaw: -0.42 });
@@ -466,29 +464,10 @@ export function mountHeroRoom(hero: HTMLElement) {
     renderer.setSize(W, H, false);
     needBake = false;
   };
-  // where two points on the back wall land on screen, for the baked camera and the live one
-  const wa = new THREE.Vector3(), wb = new THREE.Vector3();
-  const onScreen = (c: THREE.Camera, v: THREE.Vector3, x: number, y: number, sw: number, sh: number) => {
-    v.set(x, y, WALL_Z).project(c);
-    return [((v.x + 1) / 2) * sw, ((1 - v.y) / 2) * sh];
-  };
-  let lastT = '';
-  const follow = () => {
-    const [a1x, a1y] = onScreen(bakeCam, wa, -1.6, 1.3, W * MARGIN, H * MARGIN);
-    const [a2x, a2y] = onScreen(bakeCam, wb, 2.2, 0.4, W * MARGIN, H * MARGIN);
-    const [b1x, b1y] = onScreen(cam, wa, -1.6, 1.3, W, H);
-    const [b2x, b2y] = onScreen(cam, wb, 2.2, 0.4, W, H);
-    const k = Math.hypot(b2x - b1x, b2y - b1y) / Math.max(1e-3, Math.hypot(a2x - a1x, a2y - a1y));
-    const off = ((MARGIN - 1) / 2);
-    const tx = b1x + off * W - k * a1x, ty = b1y + off * H - k * a1y;
-    const t = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${k.toFixed(5)})`;
-    if (t !== lastT) { bg.style.transform = t; lastT = t; }
-  };
   const draw = () => {
-    pose(cam, cur.px, cur.py, cur.scroll, cur.intro);
+    pose(cam, 0, 0, 0, 0);
     cam.updateMatrixWorld();
     if (roomReady && needBake) bake();
-    if (roomReady) follow();
     renderer.setClearColor(0x000000, 0);
     renderer.clear();
     if (couchReady) {
@@ -552,34 +531,39 @@ export function mountHeroRoom(hero: HTMLElement) {
     fg.classList.add('is-in');
   }).catch(() => {});
 
-  // pointer and scroll only move the camera; one quiet loop draws when something changed
-  let visible = true;
-  new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(hero);
-  if (!env.reduced && !coarse) {
-    window.addEventListener('pointermove', (e) => {
-      state.px = (e.clientX / innerWidth) * 2 - 1;
-      state.py = (e.clientY / innerHeight) * 2 - 1;
-    }, { passive: true });
-  }
+  // Nothing in the hero follows the mouse. The room and the couch are each drawn once (again only
+  // on resize or when an asset arrives); scrolling moves the two finished pictures with a
+  // pre-made parallax on the compositor, so the GPU never redraws them.
   new ResizeObserver(resize).observe(host);
   resize();
-  gsap.ticker.add((_t, dtMs) => {
-    if (!visible || document.hidden) return;
-    const k = 1 - Math.pow(0.9, Math.min(50, dtMs) / 16.7);
-    let moved = dirty;
-    for (const key of ['px', 'py', 'scroll'] as const) {
-      const d = state[key] - cur[key];
-      if (Math.abs(d) > 0.0005) { cur[key] += d * k; moved = true; }
+  let announced = false;
+  gsap.ticker.add(() => {
+    if (!dirty) return;
+    dirty = false;
+    draw();
+    if (!announced && roomReady && couchReady) {
+      announced = true;
+      (window as unknown as { __heroReady?: boolean }).__heroReady = true;
+      window.dispatchEvent(new Event('hero:ready'));
     }
-    if (moved) { dirty = false; draw(); }
   });
+  let lastScroll = -1;
+  const scrollTo = (p: number) => {
+    if (Math.abs(p - lastScroll) < 1e-4) return;
+    lastScroll = p;
+    // the room lags most (it is furthest away) and swells a little so its edges never show;
+    // the couch lags less, so it slides over the room
+    bg.style.transform = `translate3d(0, ${(p * H * 0.22).toFixed(1)}px, 0) scale(${(1 + p * 0.15).toFixed(4)})`;
+    fg.style.transform = `translate3d(0, ${(p * H * 0.08).toFixed(1)}px, 0) scale(${(1 + p * 0.05).toFixed(4)})`;
+  };
 
   return {
-    setScroll(p: number) { if (!env.reduced) state.scroll = p; },
+    setScroll(p: number) { if (!env.reduced) scrollTo(p); },
     intro() {
       couchP.finally(() => {
-        if (env.reduced) { cur.intro = 0; dirty = true; return; }
-        gsap.to(cur, { intro: 0, duration: 2.6, ease: 'expo.out', onUpdate: () => (dirty = true) });
+        if (env.reduced) return;
+        // the couch settles into place: a one-off transform on its wrapper, no redraws
+        gsap.fromTo(fg.parentElement!, { scale: 1.12, yPercent: 4 }, { scale: 1, yPercent: 0, duration: 2.6, ease: 'expo.out', clearProps: 'transform' });
       });
     },
   };

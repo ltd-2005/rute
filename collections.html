@@ -19,7 +19,7 @@
         else if (!s.getItem('rute-seen')) h.classList.add('first');
       })();
     </script>
-    <style>html{background:#f6f6f2}html.first body,html.tx body{background:#dedfd9}</style>
+    <style>html{background:#f6f6f2}html.tx body,html.first body{background:#dedfd9}html.first body::after{content:'';position:fixed;inset:0;z-index:300;background:#141412;pointer-events:none;transition:opacity .7s}html.first.pre-go body::after{opacity:0}</style>
   </head>
   <body data-page="collections">
     <div id="app"></div>

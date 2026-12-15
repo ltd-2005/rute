@@ -8,6 +8,12 @@ const html = document.documentElement;
 /* ------------------------------------------------------------------ */
 /* Preloader (first visit in a session) and page-to-page panel          */
 /* ------------------------------------------------------------------ */
+/** resolves when the hero room and couch have been drawn (pages without a hero: at once) */
+function heroReady(): Promise<void> {
+  if (!document.querySelector('.hero__couch') || (window as unknown as { __heroReady?: boolean }).__heroReady) return Promise.resolve();
+  return new Promise((r) => window.addEventListener('hero:ready', () => r(), { once: true }));
+}
+
 export function runIntro(onReveal: () => void) {
   const rail = qs('.rail');
   const pre = qs('.pre');
@@ -30,8 +36,9 @@ export function runIntro(onReveal: () => void) {
     sessionStorage.setItem('rute-seen', '1');
     stopScroll();
     const tl = gsap.timeline({
+      paused: true,
       onComplete: () => {
-        html.classList.remove('first');
+        html.classList.remove('first', 'pre-go');
         pre.style.display = 'none';
         startScroll();
       },
@@ -45,15 +52,32 @@ export function runIntro(onReveal: () => void) {
       ease: 'power3.inOut',
       stagger: { each: 0.035, from: 'random' },
     })
-      .to('.pre__bar', { scaleX: 1, duration: 1.7, ease: 'power2.inOut' }, 0)
+      .to('.pre__bar', { scaleX: 0.8, duration: 1.7, ease: 'power2.inOut' }, 0)
       .to(rects, { yPercent: (i) => (i % 2 ? 6 : -6), duration: 0.35, ease: 'power2.inOut', yoyo: true, repeat: 1 }, 1.55);
+    // hold the finished logo until the hero has drawn (or 4.5 s at most), then fill the bar and leave
+    const HOLD = 2.3;
+    tl.addPause(HOLD, () => {
+      Promise.race([heroReady(), new Promise((r) => setTimeout(r, 4500))]).then(() => {
+        gsap.to('.pre__bar', { scaleX: 1, duration: 0.5, ease: 'power2.out', onComplete: () => { tl.play(); } });
+      });
+    });
     if (env.desktop) {
-      tl.add(() => rail.classList.remove('is-full'), 2.3)
-        .fromTo(rail, { width: '100vw' }, { width: () => `${110 * S()}px`, duration: 1.15, ease: 'expo.inOut', clearProps: 'width' }, 2.3);
+      tl.add(() => rail.classList.remove('is-full'), 2.9)
+        .fromTo(rail, { width: '100vw' }, { width: () => `${110 * S()}px`, duration: 1.15, ease: 'expo.inOut', clearProps: 'width' }, 2.9);
     } else {
-      tl.to(rail, { clipPath: 'inset(0 0 100% 0)', duration: 1, ease: 'expo.inOut', onComplete: () => { rail.classList.remove('is-full'); gsap.set(rail, { clearProps: 'clipPath' }); } }, 2.3);
+      tl.to(rail, { clipPath: 'inset(0 0 100% 0)', duration: 1, ease: 'expo.inOut', onComplete: () => { rail.classList.remove('is-full'); gsap.set(rail, { clearProps: 'clipPath' }); } }, 2.9);
     }
-    tl.to(pre, { clipPath: 'inset(0% 0% 100% 0%)', duration: 1.05, ease: 'expo.inOut' }, 2.4).add(onReveal, 2.75);
+    tl.to(pre, { clipPath: 'inset(0% 0% 100% 0%)', duration: 1.05, ease: 'expo.inOut' }, 3.0).add(onReveal, 3.35);
+    // stay black until the RUTE logo and the fonts are ready, then fade the black away and start
+    const fontsIn = Promise.all([
+      Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 2500))]),
+      // a short black beat first, so nothing half-built is ever seen
+      new Promise((r) => setTimeout(r, Math.max(0, 700 - performance.now()))),
+    ]);
+    fontsIn.then(() => requestAnimationFrame(() => {
+      html.classList.add('pre-go');
+      gsap.delayedCall(0.35, () => tl.play());
+    }));
     return;
   }
 

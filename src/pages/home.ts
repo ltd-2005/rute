@@ -22,9 +22,8 @@ export const home: Page = {
   word: 'Lysvik',
   render() {
     return `
-<section class="hero glow-host" data-hero aria-label="Introduction">
-  <div class="hero__bg"><div class="hero__pan" data-px="-14">${ph(1, { cls: 'ph--fill', r: 'none', par: 0, eager: true, ripple: false })}</div><canvas class="hero__room" aria-hidden="true"></canvas><i class="ph-dt hero__dt" aria-hidden="true"></i><div class="hero__veil"></div><div class="hero__light" aria-hidden="true"></div></div>
-  <div class="glow"></div>
+<section class="hero" data-hero aria-label="Introduction">
+  <div class="hero__bg"><div class="hero__pan">${ph(1, { cls: 'ph--fill', r: 'none', par: 0, eager: true, ripple: false })}</div><canvas class="hero__room" aria-hidden="true"></canvas><i class="ph-dt hero__dt" aria-hidden="true"></i><div class="hero__veil"></div><div class="hero__light" aria-hidden="true"></div></div>
   <h1 class="hero__word"><span class="sr">RUTE, everyday furniture from Lysvik</span><span class="hero__fit" data-chars data-manual aria-hidden="true">HVERDAG</span></h1>
   <p class="hero__rute" aria-hidden="true"><span class="hero__fit2" data-chars data-manual>RUTE</span></p>
   <div class="hero__fg" aria-hidden="true"><canvas class="hero__couch"></canvas></div>
@@ -173,7 +172,6 @@ ${marquee(['Lysvik', 37, 'Fjellheim', 38, 'Havøy', 39, 'Free coffee', 42, 'Sit 
     fitText(word, () => (innerWidth >= 1024 ? innerWidth * 0.66 : innerWidth - 32));
     fitText(qs('.hero__fit2', root), () => (innerWidth >= 1024 ? innerWidth * 0.44 : innerWidth * 0.62));
     heroRoom = mountHeroRoom(qs('[data-hero]', root));
-    initGlare(qs('[data-hero]', root));
 
     // Hero: image deepens and letters lift as you leave
     if (!env.reduced) {
@@ -325,38 +323,3 @@ function fallScene(root: HTMLElement) {
 }
 
 /** The title letters catch a soft glare that follows the pointer. */
-function initGlare(hero: HTMLElement) {
-  if (!matchMedia('(hover: hover) and (pointer: fine)').matches || env.reduced) return;
-  let chars: HTMLElement[] = [];
-  let hr = hero.getBoundingClientRect();
-  const measure = () => {
-    hr = hero.getBoundingClientRect();
-    chars = qsa<HTMLElement>('.hero__fit, .hero__fit2', hero).flatMap((w) => {
-      const leaves = qsa<HTMLElement>('*', w).filter((e) => !e.children.length && e.textContent?.trim());
-      return leaves.length ? leaves : [w];
-    });
-    chars.forEach((c) => {
-      const r = c.getBoundingClientRect();
-      c.classList.add('gl');
-      c.style.setProperty('--cx', `${(r.left - hr.left).toFixed(0)}px`);
-      c.style.setProperty('--cy', `${(r.top - hr.top).toFixed(0)}px`);
-    });
-  };
-  let tx = -2000, ty = -2000, x = tx, y = ty, ready = false;
-  hero.addEventListener('pointermove', (e) => {
-    if (!ready) { measure(); ready = true; x = tx = e.clientX - hr.left; y = ty = e.clientY - hr.top; }
-    tx = e.clientX - hr.left;
-    ty = e.clientY - hr.top;
-  }, { passive: true });
-  hero.addEventListener('pointerleave', () => { tx = -2000; ty = -2000; });
-  window.addEventListener('resize', () => (ready = false));
-  ScrollTrigger.create({ trigger: hero, start: 'top top', end: 'bottom top', onUpdate: () => (ready = false) });
-  gsap.ticker.add(() => {
-    if (!ready || (Math.abs(tx - x) < 0.5 && Math.abs(ty - y) < 0.5)) return;
-    const k = tx < -1000 || x < -1000 ? 1 : 0.18;
-    x += (tx - x) * k;
-    y += (ty - y) * k;
-    hero.style.setProperty('--gx', `${x.toFixed(1)}px`);
-    hero.style.setProperty('--gy', `${y.toFixed(1)}px`);
-  });
-}

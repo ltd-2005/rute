@@ -37,7 +37,7 @@ export function ph(n: number, o: PhOpts = {}): string {
   ].join(' ');
   return `<figure ${attrs}><img src="${src(i)}" alt="${esc(i.label)}" width="${w}" height="${h}" ${
     o.eager ? 'fetchpriority="high"' : 'loading="lazy"'
-  } decoding="async"><figcaption class="ph-cap">${i.id.toUpperCase()} · ${esc(i.label)}</figcaption></figure>`;
+  } decoding="async"><i class="ph-dt" aria-hidden="true"></i><figcaption class="ph-cap">${i.id.toUpperCase()} · ${esc(i.label)}</figcaption></figure>`;
 }
 
 export const esc = (s: string) =>

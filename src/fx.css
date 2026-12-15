@@ -58,6 +58,14 @@ main { position: relative; isolation: isolate; overflow-x: clip; }
 }
 @media (max-width: 767px) { .deco { --ds: 70vw !important; } .deco--l { left: -20vw; } .deco--r { right: -24vw; } }
 
+/* Every photo sits under a fine ordered-dither screen, one CSS pixel per cell */
+.ph-dt {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: var(--dither) 0 0 / 8px 8px; image-rendering: pixelated;
+  mix-blend-mode: overlay; opacity: 0.34;
+}
+@media (min-resolution: 2dppx) { .ph-dt { background-size: 12px 12px; } }
+
 /* Photos print in through a halftone screen */
 .ph::after {
   content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;

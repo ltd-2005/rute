@@ -52,6 +52,8 @@ npm run photos -- path/to/folder --trim   # also cut away a plain border if a ge
 
 The script reads only the leading number, so `7-lamp.png`, `07 lamp.webp` and `img-07.jpg` all fill slot 7. It lists any slots still holding placeholders.
 
+The live photos also get the site's look: muted, slightly warm colour, lifted blacks and a fine grain, baked in by `npm run photos:grade -- path/to/folder --margin 130` (the margin trims a generator's corner mark; add `--raw` to skip the grade). A fine ordered-dither screen is then laid over every photo in CSS (`.ph-dt` in `src/fx.css`), so it stays one screen pixel per dot at any size.
+
 To rebuild the prompt file after changing the photo list or `BATCHES` in `src/data.ts`, run `npm run prompts`. The crops it lists come from `scripts/crops.txt`, measured on the built site.
 
 ## Swapping in real 3D models

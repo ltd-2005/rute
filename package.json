@@ -7,7 +7,8 @@
     "build": "tsc -p . && vite build",
     "preview": "vite preview",
     "photos": "node scripts/import-photos.mjs",
-    "prompts": "python3 scripts/make-prompts.py scripts/crops.txt scripts/prompts-spec.py"
+    "prompts": "python3 scripts/make-prompts.py scripts/crops.txt scripts/prompts-spec.py",
+    "photos:grade": "python3 scripts/grade-photos.py"
   },
   "keywords": [],
   "author": "",

@@ -39,6 +39,23 @@ export function initTextures() {
   root.style.setProperty('--ht-sphere', `url(${sphere})`);
   root.style.setProperty('--ht-ramp', `url(${ramp})`);
   root.style.setProperty('--ht-dots', `url(${dots})`);
+  root.style.setProperty('--dither', `url(${bayer()})`);
+}
+
+/** An 8x8 ordered-dither (Bayer) screen: one grey per threshold, laid over every photo. */
+function bayer() {
+  const m = [0, 32, 8, 40, 2, 34, 10, 42, 48, 16, 56, 24, 50, 18, 58, 26, 12, 44, 4, 36, 14, 46, 6, 38, 60, 28, 52, 20, 62, 30, 54, 22,
+    3, 35, 11, 43, 1, 33, 9, 41, 51, 19, 59, 27, 49, 17, 57, 25, 15, 47, 7, 39, 13, 45, 5, 37, 63, 31, 55, 23, 61, 29, 53, 21];
+  const c = document.createElement('canvas');
+  c.width = c.height = 8;
+  const x = c.getContext('2d')!;
+  const d = x.createImageData(8, 8);
+  m.forEach((t, i) => {
+    const v = Math.round(255 * (t + 0.5) / 64);
+    d.data.set([v, v, v, 255], i * 4);
+  });
+  x.putImageData(d, 0, 0);
+  return c.toDataURL('image/png');
 }
 
 /* ------------------------------------------------------------------ */

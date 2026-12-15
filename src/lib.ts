@@ -1,7 +1,22 @@
 import { img, type Img } from './data';
+import photos from './photos.json';
 
 export const BASE = import.meta.env.BASE_URL;
 export const src = (i: Img) => `${BASE}images/${i.id}.jpg`;
+
+type Photo = { w: number[]; h: number; W: number; lq: string };
+const P = photos as Record<string, Photo>;
+const set = (n: number, ext: string) =>
+  P[n].w.map((w) => `${BASE}images/v/img-${String(n).padStart(2, '0')}-${w}.${ext} ${w}w`).join(', ');
+/** <picture> with AVIF and WebP at several widths. `sizes` is set by photos.ts from the real frame width. */
+export function picture(n: number, o: { alt?: string; eager?: boolean; sizes?: string; attrs?: string } = {}) {
+  const p = P[n];
+  const sizes = o.sizes ?? '50vw';
+  if (!p) return `<img src="${BASE}images/img-${String(n).padStart(2, '0')}.jpg" alt="${esc(o.alt ?? '')}" loading="lazy" decoding="async">`;
+  return `<picture><source type="image/avif" srcset="${set(n, 'avif')}" sizes="${sizes}"><source type="image/webp" srcset="${set(n, 'webp')}" sizes="${sizes}"><img src="${BASE}images/v/img-${String(n).padStart(2, '0')}-${p.w[Math.min(1, p.w.length - 1)]}.webp" sizes="${sizes}" alt="${esc(o.alt ?? '')}" width="${p.W}" height="${p.h}" ${
+    o.eager ? 'fetchpriority="high"' : 'loading="lazy"'
+  } decoding="async" data-pic${o.attrs ? ' ' + o.attrs : ''}></picture>`;
+}
 
 const dims: Record<string, [number, number]> = {
   '16/9': [1920, 1080],
@@ -20,6 +35,7 @@ export interface PhOpts {
   eager?: boolean;
   ripple?: boolean;
   soft?: boolean; // greyscale until hovered
+  sw?: string; // width hint for photos.ts when the frame grows later, e.g. 'acc'
 }
 
 /** Image frame. Every image on the site goes through here, so all 50 files are labelled the same way. */
@@ -33,11 +49,11 @@ export function ph(n: number, o: PhOpts = {}): string {
     `data-par="${o.par ?? 0.08}"`,
     o.ripple === false ? '' : 'data-ripple',
     o.cursor ? `data-cursor="${o.cursor}"` : '',
-    `style="--r:${ratio};--a:${i.tint[0]};--b:${i.tint[1]}"`,
+    `style="--r:${ratio};--a:${i.tint[0]};--b:${i.tint[1]}${P[n] ? `;--lq:url(${P[n].lq})` : ''}"`,
+    o.sw ? `data-sw="${o.sw}"` : '',
   ].join(' ');
-  return `<figure ${attrs}><img src="${src(i)}" alt="${esc(i.label)}" width="${w}" height="${h}" ${
-    o.eager ? 'fetchpriority="high"' : 'loading="lazy"'
-  } decoding="async"><i class="ph-dt" aria-hidden="true"></i><figcaption class="ph-cap">${i.id.toUpperCase()} · ${esc(i.label)}</figcaption></figure>`;
+  void w; void h;
+  return `<figure ${attrs}>${picture(n, { alt: i.label, eager: o.eager, sizes: o.eager ? '100vw' : undefined })}<i class="ph-dt" aria-hidden="true"></i><figcaption class="ph-cap">${i.id.toUpperCase()} · ${esc(i.label)}</figcaption></figure>`;
 }
 
 export const esc = (s: string) =>

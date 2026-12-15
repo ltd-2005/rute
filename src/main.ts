@@ -8,6 +8,7 @@ import { pages } from './pages';
 import { initScroll, initPointer, initRipple, initDecoys, reveals, ScrollTrigger, env } from './motion';
 import { runIntro, initTransitions, initRail, initHeader, initGridlines } from './shell';
 import { mountModels } from './three';
+import { primePhotos } from './photos';
 import { capFit } from './pages/shared';
 import { initTextures, initScrollbar, initDark, initDecos, initMarquees, initCursorParallax, initKinetic, initFooterStage } from './fx';
 
@@ -20,6 +21,7 @@ const { before, after } = chrome(page.word);
 const app = document.getElementById('app')!;
 app.innerHTML = `${before}<main id="main" tabindex="-1">${page.render()}</main>${after}`;
 const main = document.getElementById('main')!;
+primePhotos(app);
 
 async function boot() {
   await Promise.race([document.fonts?.ready, new Promise((r) => setTimeout(r, 2500))]);
@@ -49,7 +51,14 @@ async function boot() {
     page.intro?.(main);
     ScrollTrigger.refresh();
   });
-  window.addEventListener('load', () => ScrollTrigger.refresh());
+  window.addEventListener('load', () => {
+    ScrollTrigger.refresh();
+    // repeat visits: photos and models come from a local cache (GitHub Pages sends max-age=600)
+    try {
+      if ('serviceWorker' in navigator && window.top === window && (location.protocol === 'https:' || location.hostname === 'localhost'))
+        navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {});
+    } catch (e) { /* storage blocked */ }
+  });
   if (env.reduced) html.classList.add('reduced');
 }
 boot();

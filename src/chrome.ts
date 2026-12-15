@@ -1,5 +1,5 @@
 import { brand, menu, nav, showrooms } from './data';
-import { link, btn, BASE } from './lib';
+import { link, btn, BASE, picture } from './lib';
 
 // RUTE logotype on a 23 x 7 module grid. Each rect: [x, y, w, h] in modules.
 export const LOGO_W = 23;
@@ -64,7 +64,7 @@ export function chrome(pageWord: string): { before: string; after: string } {
 <footer class="foot" id="footer">
   <div class="fst" data-fst>
     <div class="fst__frame">
-      <div class="fst__img" data-px="16"><img src="${BASE}images/img-44.jpg" alt="Birch and spruce forest above Lysvik" loading="lazy" decoding="async"></div>
+      <div class="fst__img" data-px="16">${picture(44, { alt: 'Birch and spruce forest above Lysvik' })}</div>
       <div class="fst__ht" aria-hidden="true"></div>
       <div class="fst__slats" aria-hidden="true">${Array.from({ length: 9 }, () => '<i></i>').join('')}</div>
     </div>

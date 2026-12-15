@@ -68,7 +68,7 @@ export function accordion(rooms: Room[]) {
       <button class="acc__btn" aria-expanded="${i === 0}" aria-controls="acc-${i}">
         <span class="mono acc__n">0${i + 1}</span><span class="acc__v">${r.name}</span>
       </button>
-      <div class="acc__media">${ph(r.img, { cls: 'ph--fill', r: 'none', par: 0, soft: true, ripple: false })}</div>
+      <div class="acc__media">${ph(r.img, { cls: 'ph--fill', r: 'none', par: 0, soft: true, ripple: false, sw: 'acc' })}</div>
       <div class="acc__body" id="acc-${i}">
         <h3 class="h-l">${r.name}</h3>
         <p class="small mute">${r.en}</p>

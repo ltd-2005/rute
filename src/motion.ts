@@ -290,7 +290,7 @@ export function initRipple() {
     cur = null;
   });
   gsap.ticker.add(() => {
-    if (!cur) return;
+    if (!cur || (Math.abs(tx - x) < 0.3 && Math.abs(ty - y) < 0.3)) return;
     x += (tx - x) * 0.16;
     y += (ty - y) * 0.16;
     cur.style.setProperty('--mx', `${x.toFixed(1)}px`);

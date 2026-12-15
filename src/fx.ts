@@ -1,7 +1,7 @@
 // Round 2 effects: textures and halftone, the always-on scrollbar, dark sections,
 // marquees, cursor and scroll parallax, kinetic type and the footer stage.
 import { gsap, ScrollTrigger, env, lenis } from './motion';
-import { BASE, qs, qsa } from './lib';
+import { BASE, qs, qsa, picture } from './lib';
 
 const root = document.documentElement;
 
@@ -184,7 +184,7 @@ export function marquee(items: MqItem[], opts: { dark?: boolean; label: string; 
   const group = items
     .map((it) =>
       typeof it === 'number'
-        ? `<span class="mq__p"><img src="${BASE}images/img-${String(it).padStart(2, '0')}.jpg" alt="" loading="lazy" decoding="async"></span>`
+        ? `<span class="mq__p">${picture(it, { sizes: '160px', attrs: 'data-fixed' })}</span>`
         : `<span class="mq__w">${it}</span>`,
     )
     .join('');
@@ -200,7 +200,7 @@ export function initMarquees(scope: ParentNode) {
     const track = qs<HTMLElement>('.mq__track', mq);
     const g = qs<HTMLElement>('.mq__g', mq);
     const base = parseFloat(mq.dataset.dir || '-1');
-    let x = 0, dir = base, hover = 0, slow = 1, kw = 0, visible = false;
+    let x = 0, dir = base, hover = 0, slow = 1, kw = 0, lastKw = 400, visible = false;
     let w = g.offsetWidth;
     new ResizeObserver(() => (w = g.offsetWidth)).observe(g);
     new IntersectionObserver(([e]) => (visible = e.isIntersecting), { rootMargin: '100px' }).observe(mq);
@@ -218,9 +218,11 @@ export function initMarquees(scope: ParentNode) {
       if (x > 0) x -= w;
       track.style.transform = `translate3d(${x}px,0,0)`;
       // kinetic weight: faster scrolling, heavier letters
+      // stepped so the weight is written a few times per gesture, and CSS eases between steps
       const target = Math.min(Math.abs(v) * 28, 360);
       kw += (target - kw) * 0.12;
-      mq.style.setProperty('--kw', String(Math.round(400 + kw)));
+      const step = 400 + Math.round(kw / 60) * 60;
+      if (step !== lastKw) mq.style.setProperty('--kw', String((lastKw = step)));
     });
   });
 }

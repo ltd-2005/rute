@@ -125,8 +125,11 @@ export function initRail() {
   if (env.reduced) return;
   const setters = rects.map((r) => gsap.quickTo(r, 'yPercent', { duration: 0.8, ease: 'power3.out' }));
   const dir = LOGO.map((_, i) => ((i * 7) % 5) - 2);
+  let lastV = 0;
   lenis?.on('scroll', ({ velocity }: { velocity: number }) => {
-    const v = gsap.utils.clamp(-40, 40, velocity);
+    const v = Math.round(gsap.utils.clamp(-40, 40, velocity));
+    if (v === lastV) return; // nothing new to tell the stripes
+    lastV = v;
     setters.forEach((set, i) => set(v * dir[i] * 0.9));
   });
 

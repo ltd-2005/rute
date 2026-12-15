@@ -15,7 +15,7 @@
   --oak: #9a6634;
   --shadow: #1c1c1a;
   --sans: 'Schibsted Grotesk Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  transition: --bg 0.9s var(--quiet), --ink 0.9s var(--quiet), --mute 0.9s var(--quiet), --rule 0.9s var(--quiet), --ground 0.9s var(--quiet), --oak 0.9s var(--quiet);
+  transition: --bg 0.65s var(--quiet), --ink 0.65s var(--quiet), --mute 0.65s var(--quiet), --rule 0.65s var(--quiet), --ground 0.65s var(--quiet), --oak 0.65s var(--quiet);
 }
 :root.is-dark {
   --bg: #1a1917;
@@ -224,8 +224,8 @@ html::-webkit-scrollbar { display: none; }
   mask: radial-gradient(circle 170px at var(--mx, 50%) var(--my, 50%), #000 0%, rgba(0,0,0,.6) 45%, transparent 75%);
   mix-blend-mode: soft-light; opacity: 0;
   transition: opacity 0.7s var(--quiet);
-  animation: shimmer 1.4s linear infinite;
 }
+[data-ripple].is-sh::before { animation: shimmer 1.4s linear infinite; }
 [data-ripple].is-sh::before { opacity: 1; }
 @keyframes shimmer { from { background-position: 0 0, 0 0; } to { background-position: 44px 0, 0 0; } }
 @media (prefers-reduced-motion: reduce) { [data-ripple]::before { display: none; } }
@@ -233,3 +233,4 @@ html::-webkit-scrollbar { display: none; }
 /* Measuring scene: the 3D set gets the whole stage so it never meets a canvas edge while turning */
 .measure__chair { left: var(--rail); right: var(--mr); width: auto; top: 8%; height: auto; bottom: calc(150 * var(--s)); z-index: 2; }
 .measure.is-static .measure__chair { right: auto; bottom: auto; height: 50vh; }
+

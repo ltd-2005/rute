@@ -242,20 +242,29 @@ export function mountModel(host: HTMLElement, kind: Kind, o: ModelOpts = {}) {
     // real model: nothing shows until it arrives; the low-poly stand-in only if loading fails
     const loader = new GLTFLoader();
     loader.setMeshoptDecoder(MeshoptDecoder);
-    loader.load(
-      `${BASE}models/${file}`,
-      (gltf) => {
-        gltf.scene.traverse((c) => {
-          const m = c as THREE.Mesh;
-          if (m.isMesh) m.frustumCulled = false;
-        });
-        gltf.scene.rotation.y = MODEL_YAW[kind] ?? 0;
-        fit(gltf.scene);
-        host.classList.add('is-loaded');
-      },
-      undefined,
-      () => fit(BUILD[kind]()),
-    );
+    const url = `${BASE}models/${file}`;
+    // a dropped download is retried twice before the stand-in shows
+    const attempt = (n: number) =>
+      loader.load(
+        url,
+        (gltf) => {
+          try {
+            gltf.scene.traverse((c) => {
+              const m = c as THREE.Mesh;
+              if (m.isMesh) m.frustumCulled = false;
+            });
+            gltf.scene.rotation.y = MODEL_YAW[kind] ?? 0;
+            fit(gltf.scene);
+            host.classList.add('is-loaded');
+          } catch (err) {
+            console.error(err);
+            fit(BUILD[kind]());
+          }
+        },
+        undefined,
+        () => (n < 2 ? setTimeout(() => attempt(n + 1), n ? 4000 : 1500) : fit(BUILD[kind]())),
+      );
+    attempt(0);
   } else fit(BUILD[kind]());
 
   const state = { rx: o.tiltX ?? 0.05, ry: o.rotY ?? -0.5, px: 0, py: 0, scroll: 0, drag: 0, spin: 0 };

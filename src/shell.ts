@@ -149,6 +149,49 @@ export function initRail() {
 }
 
 /* ------------------------------------------------------------------ */
+/* Page end: everything but the RUTE wordmark slides out to its nearest */
+/* screen edge as the last screen arrives (scrubbed, so it comes back)  */
+/* ------------------------------------------------------------------ */
+export function initEndExit() {
+  const end = qs('[data-foot-end]');
+  if (!end || env.reduced) return;
+  type Edge = 'left' | 'right' | 'top' | 'bottom' | 'up';
+  const items: [string, Edge][] = [
+    ['.hdr__word--l', 'left'],
+    ['.hdr__nav', 'top'],
+    ['.hdr__word--r', 'right'],
+    ['.hdr__progress', 'top'],
+    ['.foot__info .c1', 'left'],
+    ['.foot__info .c2', 'left'],
+    ['.foot__info .c3', 'right'],
+    ['.foot__info .c4', 'right'],
+    ['.foot__legal span:first-child', 'bottom'],
+    ['.foot__legal span:last-child', 'bottom'],
+  ];
+  // on phones the footer stage is still on the last screen: it lifts off the top
+  if (!env.desktop) items.push(['.fst', 'up']);
+  // distance to clear the nearest edge; sideways moves only need the element's x,
+  // so footer blocks can be measured wherever the page happens to be scrolled
+  const off = (el: Element, edge: Edge) => {
+    const r = el.getBoundingClientRect();
+    if (edge === 'left') return { x: -(r.right + 40), y: 0 };
+    if (edge === 'right') return { x: innerWidth - r.left + 40, y: 0 };
+    if (edge === 'top') return { x: 0, y: -(r.bottom + 40) }; // fixed header bars
+    if (edge === 'up') return { x: 0, y: -innerHeight * 0.75 }; // a block in the page flow
+    return { x: 0, y: r.height + 60 }; // the legal line sits on the bottom edge at the end
+  };
+  const tl = gsap.timeline({
+    defaults: { ease: 'power2.in', duration: 1 },
+    scrollTrigger: { trigger: end, start: () => (end.offsetHeight > innerHeight * 0.6 ? 'top 55%' : 'top bottom'), end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true, refreshPriority: -11 },
+  });
+  items.forEach(([sel, edge], i) => {
+    qsa(sel).forEach((el) => {
+      tl.to(el, { x: () => off(el, edge).x, y: () => off(el, edge).y }, i * 0.04);
+    });
+  });
+}
+
+/* ------------------------------------------------------------------ */
 /* Header: reading progress; menu dialog                                */
 /* ------------------------------------------------------------------ */
 let menuOpen = false;

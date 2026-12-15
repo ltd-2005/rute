@@ -25,9 +25,8 @@ const SUN = new THREE.Vector3(1.3, -0.55, -1);
 
 /** muted grade shared with the photos: low saturation, lifted blacks, warm highlights */
 const grade = (src: HTMLCanvasElement, dst: CanvasRenderingContext2D, w: number, h: number) => {
-  dst.filter = 'saturate(0.62) contrast(0.92) brightness(1.02) sepia(0.06)';
+  // the muted grade itself is a CSS filter on the canvas, applied by the compositor
   dst.drawImage(src, 0, 0, src.width, src.height, 0, 0, w, h);
-  dst.filter = 'none';
 };
 
 function loadTex(file: string, srgb: boolean, onLoad: () => void) {
@@ -201,7 +200,7 @@ function makeRays() {
   const maskRT = rt(), raysRT = rt();
   const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const streak = new THREE.ShaderMaterial({
-    uniforms: { tMask: { value: maskRT.texture }, uDir: { value: new THREE.Vector2() }, uTh: { value: 0.95 } },
+    uniforms: { tMask: { value: maskRT.texture }, uDir: { value: new THREE.Vector2() }, uTh: { value: 2.0 } },
     vertexShader: quadVS,
     fragmentShader: `uniform sampler2D tMask; uniform vec2 uDir; uniform float uTh; varying vec2 vUv;
       void main(){
@@ -240,7 +239,11 @@ function makeRays() {
     });
   const q = (m: THREE.Material) => { const sc = new THREE.Scene(); const me = new THREE.Mesh(quadGeo, m); me.frustumCulled = false; sc.add(me); return sc; };
   return { maskRT, raysRT, cam, streak, streakScene: q(streak), roomAdd: q(add(false)), couchAdd: q(add(true)),
-    setSize(w: number, h: number) { maskRT.setSize(Math.max(2, w >> 1), Math.max(2, h >> 1)); raysRT.setSize(Math.max(2, w >> 1), Math.max(2, h >> 1)); } };
+    setSize(w: number, h: number) {
+      // soft streaks: half size, a quarter on weak devices (they look the same once blended)
+      const k = env.lowPower ? 2 : 1;
+      maskRT.setSize(Math.max(2, w >> k), Math.max(2, h >> k)); raysRT.setSize(Math.max(2, w >> k), Math.max(2, h >> k));
+    } };
 }
 
 export function mountHeroRoom(hero: HTMLElement) {
@@ -259,7 +262,7 @@ export function mountHeroRoom(hero: HTMLElement) {
   renderer.setPixelRatio(dpr);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping;
-  renderer.toneMappingExposure = 1.4;
+  renderer.toneMappingExposure = 1.6;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
@@ -284,8 +287,8 @@ export function mountHeroRoom(hero: HTMLElement) {
   front.add(vase);
 
   // light: soft sky fill, a warm low sun through the window, a faint bounce off the floor
-  scene.add(new THREE.HemisphereLight('#ece6dc', '#a8927a', 1.25));
-  const sun = new THREE.DirectionalLight('#ffe9cc', 9.5);
+  scene.add(new THREE.HemisphereLight('#f2ede4', '#b39d84', 1.75));
+  const sun = new THREE.DirectionalLight('#ffe9cc', 12);
   // light falls 1.3 m sideways and 0.55 m down for every metre it travels towards the back wall
   const winC = new THREE.Vector3(LEFT_X, (WIN.sill + WIN.head) / 2, WALL_Z + WIN.z);
   sun.target.position.copy(winC).addScaledVector(SUN, WIN.z);
@@ -299,7 +302,7 @@ export function mountHeroRoom(hero: HTMLElement) {
   const fill = new THREE.DirectionalLight('#f4ece0', 0.8);
   fill.position.set(-2, 3, 4);
   // warm light bouncing in off the window reveal, washing the left of the room
-  const splash = new THREE.PointLight('#ffdcb0', 7, 7, 1.6);
+  const splash = new THREE.PointLight('#ffdcb0', 11, 8, 1.5);
   splash.position.set(LEFT_X + 0.5, 1.9, WALL_Z + WIN.z);
   scene.add(splash);
   scene.add(fill);

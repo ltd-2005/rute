@@ -6,7 +6,7 @@ import './fx.css';
 import { chrome } from './chrome';
 import { pages } from './pages';
 import { initScroll, initPointer, initRipple, initDecoys, reveals, ScrollTrigger, env } from './motion';
-import { runIntro, initTransitions, initRail, initHeader, initGridlines } from './shell';
+import { runIntro, initTransitions, initRail, initHeader, initGridlines, initEndExit } from './shell';
 import { mountModels } from './three';
 import { primePhotos } from './photos';
 import { capFit } from './pages/shared';
@@ -45,6 +45,7 @@ async function boot() {
   initKinetic(main);
   initCursorParallax();
   initRail();
+  initEndExit();
   ScrollTrigger.refresh();
   runIntro(() => {
     reveals(document);

@@ -62,6 +62,9 @@ export function padMasks(self: { masks?: Element[] }) {
     el.style.paddingBottom = '0.22em';
     el.style.marginTop = '-0.22em';
     el.style.marginBottom = '-0.22em';
+    // tight tracking lets a glyph spill past its own box: give each mask room sideways too
+    el.style.paddingLeft = el.style.paddingRight = '0.14em';
+    el.style.marginLeft = el.style.marginRight = '-0.14em';
   });
 }
 

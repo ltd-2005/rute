@@ -246,7 +246,7 @@ function measureScene(root: HTMLElement) {
     if (!env.reduced) ScrollTrigger.create({ trigger: sec, start: 'top bottom', end: 'bottom top', onUpdate: (st) => turn(st.progress) });
     return;
   }
-  gsap.set(qsa('.mw span span', sec), { yPercent: 105 });
+  gsap.set(qsa('.mw span span', sec), { yPercent: 140 });
   // the table set drops in as the section comes up, before the pin starts
   ScrollTrigger.create({ trigger: sec, start: 'top 70%', once: true, onEnter: () => chair._intro?.() });
   const tl = gsap.timeline({
@@ -271,7 +271,7 @@ function measureScene(root: HTMLElement) {
     const spans = qsa('span span', p);
     const t = 1.1 + i * 1.1;
     tl.to(spans, { yPercent: 0, duration: 0.45, ease: 'power3.out', stagger: 0.08 }, t);
-    if (i < pairs.length - 1) tl.to(spans, { yPercent: -105, duration: 0.4, ease: 'power3.in', stagger: 0.06 }, t + 0.75);
+    if (i < pairs.length - 1) tl.to(spans, { yPercent: -140, duration: 0.4, ease: 'power3.in', stagger: 0.06 }, t + 0.75);
   });
   tl.to({}, { duration: 0.3 });
 }

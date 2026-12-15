@@ -224,8 +224,10 @@ export function mountModel(host: HTMLElement, kind: Kind, o: ModelOpts = {}) {
   scene.add(pivot);
   if (!o.noFloor) pivot.add(shadow);
 
+  let lastSig = NaN, needDraw = true;
   const fit = (obj: THREE.Object3D) => {
     holder.clear();
+    needDraw = true;
     const b = new THREE.Box3().setFromObject(obj);
     const size = b.getSize(new THREE.Vector3());
     const ctr = b.getCenter(new THREE.Vector3());
@@ -352,6 +354,11 @@ export function mountModel(host: HTMLElement, kind: Kind, o: ModelOpts = {}) {
     cur.rx += (state.rx + state.py * follow * 0.25 - cur.rx) * k;
     pivot.rotation.y = cur.ry;
     pivot.rotation.x = cur.rx;
+    // draw only when something on screen changed (turn, intro drop, scale, a new model)
+    const sig = cur.ry * 1.3 + cur.rx * 7.1 + pivot.position.y * 3.7 + pivot.scale.x * 5.3 + holder.children.length;
+    if (Math.abs(sig - lastSig) < 1e-5 && !needDraw) return;
+    lastSig = sig;
+    needDraw = false;
     draw();
   };
   gsap.ticker.add(tick);

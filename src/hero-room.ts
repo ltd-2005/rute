@@ -18,6 +18,10 @@ const LEFT_X = -3.1; // side wall with the window
 const COUCH_W = 2.2; // couch width, metres
 const COUCH_Z = -1.2;
 const COUCH_X = 0.35;
+/** the window in the left wall (z measured from the back wall) */
+const WIN = { z: 2.0, half: 1.0, sill: 0.6, head: 3.0, transom: 2.3 };
+/** sunlight direction: per metre towards the back wall it moves 1.3 m right and 0.55 m down */
+const SUN = new THREE.Vector3(1.3, -0.55, -1);
 
 /** muted grade shared with the photos: low saturation, lifted blacks, warm highlights */
 const grade = (src: HTMLCanvasElement, dst: CanvasRenderingContext2D, w: number, h: number) => {
@@ -136,20 +140,20 @@ function buildRoom(onTex: () => void) {
   // the window in the left wall: a solid wall with two tall panes and a transom.
   // Only its shadow is wanted, so it writes no colour or depth.
   const hide = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
-  const wz = 2.0; // window centre, metres in front of the back wall
+  const wz = WIN.z; // window centre, metres in front of the back wall
   const piece = (y0: number, y1: number, z0: number, z1: number) => {
     const m = new THREE.Mesh(new THREE.BoxGeometry(0.12, y1 - y0, z1 - z0), hide);
     m.position.set(LEFT_X - 0.08, (y0 + y1) / 2, WALL_Z + (z0 + z1) / 2);
     m.castShadow = true;
     occluders.add(m);
   };
-  const [sill, head, zA, zB] = [1.0, 2.95, wz - 0.7, wz + 0.7];
+  const [sill, head, zA, zB] = [WIN.sill, WIN.head, wz - WIN.half, wz + WIN.half];
   piece(-0.5, sill, -1, 8); // below the sill
   piece(head, 3.6, -1, 8); // above the head
   piece(sill, head, -1, zA); // towards the corner
   piece(sill, head, zB, 8); // towards the camera
   piece(sill, head, wz - 0.035, wz + 0.035); // centre mullion
-  piece(2.36, 2.43, zA, zB); // transom
+  piece(WIN.transom, WIN.transom + 0.07, zA, zB); // transom
   return { room, occluders };
 }
 
@@ -185,6 +189,60 @@ function buildVase() {
   return g;
 }
 
+/**
+ * God rays, screen-space: the sunlit patches on the wall and floor are smeared back
+ * along the sunbeam towards the window, which reads as light through dusty air.
+ * maskRT holds a half-size render of the whole scene; raysRT the streaks.
+ */
+const quadGeo = new THREE.PlaneGeometry(2, 2);
+const quadVS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+function makeRays() {
+  const rt = () => new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, depthBuffer: true });
+  const maskRT = rt(), raysRT = rt();
+  const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const streak = new THREE.ShaderMaterial({
+    uniforms: { tMask: { value: maskRT.texture }, uDir: { value: new THREE.Vector2() }, uTh: { value: 0.95 } },
+    vertexShader: quadVS,
+    fragmentShader: `uniform sampler2D tMask; uniform vec2 uDir; uniform float uTh; varying vec2 vUv;
+      void main(){
+        float j = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
+        vec2 uv = vUv + uDir * j; float acc = 0.0, w = 1.0, tot = 0.0;
+        for (int i = 0; i < 56; i++) {
+          uv += uDir;
+          vec3 c = texture2D(tMask, clamp(uv, 0.0, 1.0)).rgb;
+          float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+          float inside = step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
+          acc += smoothstep(uTh, uTh * 1.9, l) * w * inside;
+          tot += w; w *= 0.975;
+        }
+        gl_FragColor = vec4(vec3(acc / tot), 1.0);
+      }`,
+    depthTest: false,
+    depthWrite: false,
+  });
+  // added on top of a layer; in the couch layer only where the couch is (dst alpha)
+  const add = (overCouch: boolean) =>
+    new THREE.ShaderMaterial({
+      uniforms: { tRays: { value: raysRT.texture }, uColor: { value: new THREE.Color('#ffd9a8') }, uK: { value: overCouch ? 1.4 : 3.2 } },
+      vertexShader: quadVS,
+      fragmentShader: `uniform sampler2D tRays; uniform vec3 uColor; uniform float uK; varying vec2 vUv;
+        void main(){ float r = texture2D(tRays, vUv).r; gl_FragColor = vec4(uColor * pow(r, 1.5) * uK, 0.0); }`,
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+      toneMapped: false,
+      blending: THREE.CustomBlending,
+      blendEquation: THREE.AddEquation,
+      blendSrc: overCouch ? THREE.DstAlphaFactor : THREE.OneFactor,
+      blendDst: THREE.OneFactor,
+      blendSrcAlpha: THREE.ZeroFactor,
+      blendDstAlpha: THREE.OneFactor,
+    });
+  const q = (m: THREE.Material) => { const sc = new THREE.Scene(); const me = new THREE.Mesh(quadGeo, m); me.frustumCulled = false; sc.add(me); return sc; };
+  return { maskRT, raysRT, cam, streak, streakScene: q(streak), roomAdd: q(add(false)), couchAdd: q(add(true)),
+    setSize(w: number, h: number) { maskRT.setSize(Math.max(2, w >> 1), Math.max(2, h >> 1)); raysRT.setSize(Math.max(2, w >> 1), Math.max(2, h >> 1)); } };
+}
+
 export function mountHeroRoom(hero: HTMLElement) {
   const bg = hero.querySelector<HTMLCanvasElement>('.hero__room')!;
   const fg = hero.querySelector<HTMLCanvasElement>('.hero__couch')!;
@@ -208,6 +266,7 @@ export function mountHeroRoom(hero: HTMLElement) {
 
   const scene = new THREE.Scene();
   const cam = new THREE.PerspectiveCamera(34, 1, 0.05, 40);
+  const rays = makeRays();
   let dirty = true;
   let roomReady = false, couchReady = false, shadowsDirty = true;
   let texLeft = 3;
@@ -225,19 +284,24 @@ export function mountHeroRoom(hero: HTMLElement) {
   front.add(vase);
 
   // light: soft sky fill, a warm low sun through the window, a faint bounce off the floor
-  scene.add(new THREE.HemisphereLight('#f1ede6', '#b5a289', 1.7));
-  const sun = new THREE.DirectionalLight('#fff1dc', 5.2);
+  scene.add(new THREE.HemisphereLight('#ece6dc', '#a8927a', 1.25));
+  const sun = new THREE.DirectionalLight('#ffe9cc', 9.5);
   // light falls 1.3 m sideways and 0.55 m down for every metre it travels towards the back wall
-  sun.target.position.set(LEFT_X + 2.6, 1.95 - 1.1, WALL_Z);
-  sun.position.set(LEFT_X + 2.6 - 1.3 * 9, 1.95 - 1.1 + 0.55 * 9, WALL_Z + 9);
+  const winC = new THREE.Vector3(LEFT_X, (WIN.sill + WIN.head) / 2, WALL_Z + WIN.z);
+  sun.target.position.copy(winC).addScaledVector(SUN, WIN.z);
+  sun.position.copy(sun.target.position).addScaledVector(SUN, -9);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 5, bottom: -5, near: 0.5, far: 26 });
   sun.shadow.radius = 5;
   sun.shadow.bias = -0.0004;
   scene.add(sun, sun.target);
-  const fill = new THREE.DirectionalLight('#f4ece0', 1.1);
+  const fill = new THREE.DirectionalLight('#f4ece0', 0.8);
   fill.position.set(-2, 3, 4);
+  // warm light bouncing in off the window reveal, washing the left of the room
+  const splash = new THREE.PointLight('#ffdcb0', 7, 7, 1.6);
+  splash.position.set(LEFT_X + 0.5, 1.9, WALL_Z + WIN.z);
+  scene.add(splash);
   scene.add(fill);
   const bounce = new THREE.DirectionalLight('#f2e4cf', 0.35);
   bounce.position.set(1, -1, 3);
@@ -265,6 +329,7 @@ export function mountHeroRoom(hero: HTMLElement) {
     if (!w || !h || (w === W && h === H)) return;
     W = w; H = h;
     renderer.setSize(w, h, false);
+    rays.setSize(w, h);
     bg.width = Math.round(w * dpr);
     bg.height = Math.round(h * dpr);
     cam.aspect = w / h;
@@ -273,7 +338,11 @@ export function mountHeroRoom(hero: HTMLElement) {
     dirty = true;
   };
 
-    const draw = () => {
+    const p0 = new THREE.Vector3(), p1 = new THREE.Vector3();
+  // a point on the sunlit wall, and one a metre back along the beam towards the window
+  const beamB = new THREE.Vector3(LEFT_X + 1.3 * WIN.z, (WIN.sill + WIN.head) / 2 - 0.55 * WIN.z, WALL_Z);
+  const beamA = beamB.clone().addScaledVector(SUN, -1);
+  const draw = () => {
     cam.position.set(base.x + cur.px * 0.28, base.y - cur.py * 0.12 + cur.scroll * 0.3, base.z + cur.intro * 0.8 - cur.scroll * 0.35);
     look.set(base.x * (base.lookZ === WALL_Z ? 0.6 : 1) + cur.px * 0.05, base.lookY, base.lookZ);
     cam.lookAt(look);
@@ -285,9 +354,25 @@ export function mountHeroRoom(hero: HTMLElement) {
       shadowsDirty = false;
     }
     renderer.setClearColor(0x000000, 0);
+    const withRays = roomReady;
+    if (withRays) {
+      // the sunbeam's direction on screen: from the window side towards the lit wall
+      p0.copy(beamA).project(cam);
+      p1.copy(beamB).project(cam);
+      rays.streak.uniforms.uDir.value.set(p1.x - p0.x, p1.y - p0.y).normalize().multiplyScalar(0.0105);
+      renderer.setRenderTarget(rays.maskRT);
+      renderer.clear();
+      renderer.render(scene, cam);
+      renderer.setRenderTarget(rays.raysRT);
+      renderer.render(rays.streakScene, rays.cam);
+      renderer.setRenderTarget(null);
+    }
+    renderer.autoClear = false;
+    renderer.clear();
     if (roomReady) {
       front.visible = false;
       renderer.render(scene, cam);
+      if (withRays) renderer.render(rays.roomAdd, rays.cam);
       grade(renderer.domElement, ctx2d, bg.width, bg.height);
       front.visible = true;
     }
@@ -295,8 +380,10 @@ export function mountHeroRoom(hero: HTMLElement) {
     if (couchReady) {
       room.visible = false;
       renderer.render(scene, cam);
+      if (withRays) renderer.render(rays.couchAdd, rays.cam);
       room.visible = true;
     }
+    renderer.autoClear = true;
   };
 
   // the couch

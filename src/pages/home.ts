@@ -247,6 +247,8 @@ function measureScene(root: HTMLElement) {
     return;
   }
   gsap.set(qsa('.mw span span', sec), { yPercent: 105 });
+  // the table set drops in as the section comes up, before the pin starts
+  ScrollTrigger.create({ trigger: sec, start: 'top 70%', once: true, onEnter: () => chair._intro?.() });
   const tl = gsap.timeline({
     defaults: { ease: 'power2.inOut' },
     scrollTrigger: {
@@ -255,7 +257,6 @@ function measureScene(root: HTMLElement) {
       end: '+=320%',
       pin,
       scrub: 0.8,
-      onEnter: () => chair._intro?.(),
       onUpdate: (st) => {
         turn(st.progress);
         const i = Math.min(3, Math.floor(st.progress * 4.2 - 0.2));

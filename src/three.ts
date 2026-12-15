@@ -170,6 +170,8 @@ export function mountModel(host: HTMLElement, kind: Kind, o: ModelOpts = {}) {
   renderer.toneMappingExposure = 1.05;
   host.appendChild(renderer.domElement);
   renderer.domElement.setAttribute('aria-hidden', 'true');
+  // stay hidden until the entrance plays, so a model never shows, vanishes and drops in again
+  if (!env.reduced && o.intro !== 'none') renderer.domElement.style.opacity = '0';
 
   const scene = new THREE.Scene();
   const cam = new THREE.PerspectiveCamera(28, 1, 0.1, 50);

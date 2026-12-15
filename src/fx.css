@@ -206,10 +206,10 @@ html::-webkit-scrollbar { display: none; }
 }
 .hero__veil { background: linear-gradient(180deg, rgba(20,19,17,.5) 0%, rgba(20,19,17,.18) 40%, rgba(20,19,17,.55) 100%); }
 .hero__word { top: calc(205 * var(--s)); }
-.hero__sofa { left: calc(var(--rail) + 2%); right: 0; top: 20%; bottom: calc(40 * var(--s)); }
+.hero__sofa { left: calc(var(--rail) + 2%); right: 0; top: 8%; bottom: calc(150 * var(--s)); }
 @media (max-width: 1023px) {
   .hero__word { top: 150px; }
-  .hero__sofa { left: -4%; right: -4%; top: 20%; bottom: 140px; }
+  .hero__sofa { left: -4%; right: -4%; top: 4%; bottom: 250px; }
 }
 
 /* ---------- Image shimmer around the pointer (replaces the grid cut) ---------- */

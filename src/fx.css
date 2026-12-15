@@ -1,4 +1,4 @@
-/* Round 2: palette that can turn dark, textures, halftone, scrollbar, buttons,
+/* Round 2: palette (light only), textures, halftone, scrollbar, buttons,
    marquees and the footer stage. Loaded after styles.css and pages.css. */
 
 @property --bg { syntax: '<color>'; inherits: true; initial-value: #f3f2ec; }
@@ -15,15 +15,6 @@
   --oak: #9a6634;
   --shadow: #1c1c1a;
   --sans: 'Schibsted Grotesk Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
-  transition: --bg 0.65s var(--quiet), --ink 0.65s var(--quiet), --mute 0.65s var(--quiet), --rule 0.65s var(--quiet), --ground 0.65s var(--quiet), --oak 0.65s var(--quiet);
-}
-:root.is-dark {
-  --bg: #1a1917;
-  --ink: #ecebe3;
-  --mute: #8c897f;
-  --rule: #34322d;
-  --ground: #24221e;
-  --oak: #d39a5e;
 }
 
 /* ---------- Bold for emphasis, never italic ---------- */
@@ -109,7 +100,6 @@ html::-webkit-scrollbar { display: none; }
 .btn--light { background: transparent; color: #f3f2ec; border-color: #f3f2ec; --shadow: #0e0e0d; }
 .btn--light:hover, .btn--light:focus-visible { background: #f3f2ec; color: #1c1c1a; }
 .btn:active, .btn.is-pressed { animation: none; transform: translate(0, 0); box-shadow: 0 0 0 0 var(--shadow); transition-duration: 0.12s; }
-.is-dark .btn { --shadow: #000; }
 .chip { border-radius: 4px; }
 @media (prefers-reduced-motion: reduce) { .btn:hover, .btn:focus-visible { transform: none; box-shadow: none; } }
 

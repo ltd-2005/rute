@@ -10,7 +10,7 @@ import { runIntro, initTransitions, initRail, initHeader, initGridlines, initEnd
 import { mountModels } from './three';
 import { primePhotos } from './photos';
 import { capFit } from './pages/shared';
-import { initTextures, initScrollbar, initDark, initDecos, initMarquees, initCursorParallax, initKinetic, initFooterStage } from './fx';
+import { initTextures, initScrollbar, initDecos, initMarquees, initCursorParallax, initKinetic, initFooterStage } from './fx';
 
 const html = document.documentElement;
 if (location.search.includes('chips')) html.classList.add('show-chips');
@@ -40,7 +40,6 @@ async function boot() {
   mountModels(main);
   page.mount?.(main);
   initMarquees(main);
-  initDark(main);
   initFooterStage();
   initKinetic(main);
   initCursorParallax();

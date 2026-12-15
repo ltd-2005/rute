@@ -1,4 +1,4 @@
-// Round 2 effects: textures and halftone, the always-on scrollbar, dark sections,
+// Round 2 effects: textures and halftone, the always-on scrollbar,
 // marquees, cursor and scroll parallax, kinetic type and the footer stage.
 import { gsap, ScrollTrigger, env, lenis } from './motion';
 import { BASE, qs, qsa, picture } from './lib';
@@ -112,27 +112,9 @@ export function initScrollbar() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Dark sections: the whole page eases into the dark palette           */
-/* ------------------------------------------------------------------ */
-export function initDark(scope: ParentNode) {
-  let on = 0;
-  qsa('[data-dark]', scope).forEach((sec) =>
-    ScrollTrigger.create({
-      trigger: sec,
-      start: 'top 55%',
-      end: 'bottom 45%',
-      onToggle: (self) => {
-        on += self.isActive ? 1 : -1;
-        root.classList.toggle('is-dark', on > 0);
-      },
-    }),
-  );
-}
-
-/* ------------------------------------------------------------------ */
 /* Halftone discs behind sections: scroll parallax and cursor parallax */
 /* ------------------------------------------------------------------ */
-const SKIP = '.hero, .measure, .fall, .growimg, .next, .mq-s, .phead, .gal, [data-dark]';
+const SKIP = '.hero, .measure, .fall, .growimg, .next, .mq-s, .phead, .gal';
 export function initDecos(scope: HTMLElement) {
   const secs = qsa<HTMLElement>(':scope > section, :scope > article > section', scope).filter((s) => !s.matches(SKIP));
   secs.forEach((sec, i) => {
@@ -180,7 +162,7 @@ export function initCursorParallax() {
 /* push their neighbours away; scroll speed thickens the type          */
 /* ------------------------------------------------------------------ */
 export type MqItem = string | number;
-export function marquee(items: MqItem[], opts: { dark?: boolean; label: string; dir?: 1 | -1; cls?: string } = { label: '' }) {
+export function marquee(items: MqItem[], opts: { label: string; dir?: 1 | -1; cls?: string } = { label: '' }) {
   const group = items
     .map((it) =>
       typeof it === 'number'
@@ -188,7 +170,7 @@ export function marquee(items: MqItem[], opts: { dark?: boolean; label: string; 
         : `<span class="mq__w">${it}</span>`,
     )
     .join('');
-  return `<section class="mq-s${opts.cls ? ` ${opts.cls}` : ''}"${opts.dark ? ' data-dark' : ''} aria-label="${opts.label}">
+  return `<section class="mq-s${opts.cls ? ` ${opts.cls}` : ''}" aria-label="${opts.label}">
     <div class="mq" data-mq data-dir="${opts.dir ?? -1}">
       <div class="mq__track"><div class="mq__g">${group}</div><div class="mq__g" aria-hidden="true">${group}</div><div class="mq__g" aria-hidden="true">${group}</div></div>
     </div>

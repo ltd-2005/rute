@@ -37,7 +37,7 @@ export function pageHead(o: { title: string; intro: string; side?: string; img?:
 const MQ_WORDS = ['Ask', 'Made in Lysvik', 'Furu', 'Oiled by hand', 'Eik', 'Repaired for ten years', 'Bjørk', 'Sit on everything', 'Ull', 'Since 2009', 'Lys', '26 people'];
 const MQ_PILLS = [2, 5, 13, 16, 19, 21, 23, 33, 49, 36, 43, 46];
 /** A marquee of words and photo pills, different for every page. */
-export function pageMarquee(seed: string, dark = true) {
+export function pageMarquee(seed: string) {
   let h = 0;
   for (const c of seed) h = (h * 31 + c.charCodeAt(0)) % 997;
   const items: (string | number)[] = [];
@@ -45,7 +45,7 @@ export function pageMarquee(seed: string, dark = true) {
     items.push(MQ_WORDS[(h + i * 2) % MQ_WORDS.length]);
     items.push(MQ_PILLS[(h + i * 5) % MQ_PILLS.length]);
   }
-  return marquee(items, { dark, label: 'RUTE in short', dir: h % 2 ? 1 : -1 });
+  return marquee(items, { label: 'RUTE in short', dir: h % 2 ? 1 : -1 });
 }
 
 export function nextPage(label: string, href: string) {

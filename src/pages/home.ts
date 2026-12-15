@@ -100,7 +100,7 @@ ${marquee(['Plain furniture', 4, 'for', 9, 'everyday homes', 14, 'made', 20, 'in
   </div>
 </section>
 
-<section class="fall" data-fall data-dark aria-label="Furniture is a tool, and good tools last">
+<section class="fall" data-fall aria-label="Furniture is a tool, and good tools last">
   <div class="fall__pin wrap">
     <p class="fall__row"><i class="sq"></i><span class="fw">FURNITURE</span></p>
     <p class="fall__row fall__row--r"><span class="fw">IS JUST</span><i class="sq"></i></p>
@@ -141,7 +141,7 @@ ${marquee(['Plain furniture', 4, 'for', 9, 'everyday homes', 14, 'made', 20, 'in
   ${journalPreview(stories)}
 </section>
 
-${marquee(['Lysvik', 37, 'Fjellheim', 38, 'Havøy', 39, 'Free coffee', 42, 'Sit on everything', 45, 'Open six days', 3], { label: 'Our showrooms', dark: true, dir: 1 })}
+${marquee(['Lysvik', 37, 'Fjellheim', 38, 'Havøy', 39, 'Free coffee', 42, 'Sit on everything', 45, 'Open six days', 3], { label: 'Our showrooms', dir: 1 })}
 <section class="section shows wrap glow-host" aria-label="Showrooms">
   <div class="glow"></div>
   <div class="g4 sec-head">

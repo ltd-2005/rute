@@ -158,8 +158,8 @@ export function initCursorParallax() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Marquees: words and photo pills; hovered words grow heavier and     */
-/* push their neighbours away; scroll speed thickens the type          */
+/* Marquees: words and photo pills; scroll speed pushes them along.    */
+/* Nothing changes their size, so the loop is seamless.                 */
 /* ------------------------------------------------------------------ */
 export type MqItem = string | number;
 export function marquee(items: MqItem[], opts: { label: string; dir?: 1 | -1; cls?: string } = { label: '' }) {
@@ -182,7 +182,7 @@ export function initMarquees(scope: ParentNode) {
     const track = qs<HTMLElement>('.mq__track', mq);
     const g = qs<HTMLElement>('.mq__g', mq);
     const base = parseFloat(mq.dataset.dir || '-1');
-    let x = 0, dir = base, hover = 0, slow = 1, kw = 0, lastKw = 400, visible = false;
+    let x = 0, dir = base, hover = 0, slow = 1, visible = false, lastX = '', spd = 70;
     let w = g.offsetWidth;
     new ResizeObserver(() => (w = g.offsetWidth)).observe(g);
     new IntersectionObserver(([e]) => (visible = e.isIntersecting), { rootMargin: '100px' }).observe(mq);
@@ -192,19 +192,17 @@ export function initMarquees(scope: ParentNode) {
     gsap.ticker.add((_t, dt) => {
       if (!visible) return;
       const v = lenis?.velocity ?? 0;
-      if (Math.abs(v) > 0.4) dir = Math.sign(v) * base;
+      // turn only on a clear scroll in the other direction, never on tiny wobbles
+      if (Math.abs(v) > 3) dir = Math.sign(v) * base;
       slow += ((hover ? 0.22 : 1) - slow) * 0.08;
-      const speed = (70 + Math.min(Math.abs(v) * 40, 900)) * slow;
-      x += dir * speed * (dt / 1000);
+      // scroll speed adds a push that eases in and out, so a fling never makes the row stutter
+      const target = (70 + Math.min(Math.abs(v) * 30, 480)) * slow;
+      spd += (target - spd) * (1 - Math.pow(0.93, Math.min(dt, 50) / 16.7));
+      x += dir * spd * (Math.min(dt, 50) / 1000);
       if (x <= -w) x += w;
       if (x > 0) x -= w;
-      track.style.transform = `translate3d(${x}px,0,0)`;
-      // kinetic weight: faster scrolling, heavier letters
-      // stepped so the weight is written a few times per gesture, and CSS eases between steps
-      const target = Math.min(Math.abs(v) * 28, 360);
-      kw += (target - kw) * 0.12;
-      const step = 400 + Math.round(kw / 60) * 60;
-      if (step !== lastKw) mq.style.setProperty('--kw', String((lastKw = step)));
+      const tx = x.toFixed(2);
+      if (tx !== lastX) { track.style.transform = `translate3d(${tx}px,0,0)`; lastX = tx; }
     });
   });
 }

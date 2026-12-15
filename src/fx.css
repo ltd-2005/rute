@@ -114,22 +114,22 @@ html::-webkit-scrollbar { display: none; }
 /* ---------- Marquee ---------- */
 .mq-s { position: relative; padding: calc(70 * var(--s)) 0; overflow: hidden; }
 .mq-s--home { padding-top: calc(110 * var(--s)); }
-.mq { --kw: 400; overflow: hidden; padding: 0.2em 0; }
+.mq { overflow: hidden; padding: 0.2em 0; contain: layout paint; }
 .mq__track { display: flex; width: max-content; will-change: transform; }
 .mq__g { display: flex; align-items: center; flex-shrink: 0; }
 .mq__w {
   font-size: max(54px, calc(150 * var(--s))); line-height: 1; letter-spacing: -0.045em; white-space: nowrap;
-  padding: 0.06em 0.22em 0.12em; font-variation-settings: 'wght' var(--kw); font-weight: var(--kw);
-  transition: font-variation-settings 0.5s var(--settle), font-weight 0.5s var(--settle), color 0.3s var(--quiet), margin 0.5s var(--settle);
+  padding: 0.06em 0.22em 0.12em; font-weight: 400;
+  /* fixed weight and spacing: the track's width never changes, so the loop never jumps */
+  transition: color 0.3s var(--quiet);
 }
 .mq__p {
   flex-shrink: 0; height: 0.62em; aspect-ratio: 2.1; border-radius: 999px; overflow: hidden; font-size: max(54px, calc(150 * var(--s)));
-  margin: 0 0.1em; transition: margin 0.5s var(--settle);
+  margin: 0 0.1em;
 }
 .mq__p img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(0.6); transition: filter 0.4s; }
 @media (hover: hover) {
-  .mq__w:hover { font-variation-settings: 'wght' 860; font-weight: 860; color: var(--oak); margin: 0 0.32em; }
-  .mq__p:hover { margin: 0 0.4em; }
+  .mq__w:hover { color: var(--oak); }
   .mq__p:hover img { filter: none; }
 }
 

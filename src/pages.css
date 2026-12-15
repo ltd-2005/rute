@@ -6,13 +6,11 @@
 .hero__veil { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(28,28,26,.42) 0%, rgba(28,28,26,.08) 38%, rgba(28,28,26,.5) 100%); pointer-events: none; }
 .hero__word { position: absolute; left: var(--rail); right: var(--mr); bottom: calc(150 * var(--s)); margin: 0; font-weight: 400; z-index: 2; line-height: 0.8; }
 .hero__fit { display: inline-block; white-space: nowrap; letter-spacing: -0.065em; line-height: 0.82; margin-left: -0.04em; padding-bottom: 0.04em; }
-.hero__sofa { left: calc(var(--rail) + 22%); right: 18%; bottom: calc(40 * var(--s)); height: 62%; z-index: 3; }
 .hero__foot { position: absolute; left: 0; right: 0; bottom: calc(26 * var(--s)); z-index: 4; align-items: end; }
 .hero__lead { max-width: 30ch; }
 .hero__cta { justify-self: end; }
 @media (max-width: 1023px) {
   .hero__word { left: 16px; right: 16px; bottom: 210px; }
-  .hero__sofa { left: 4%; right: 4%; bottom: 150px; height: 46%; }
   .hero__foot { bottom: 24px; row-gap: 14px; }
   .hero__foot .c1 { display: none; }
   .hero__cta { justify-self: start; }

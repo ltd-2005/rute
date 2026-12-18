@@ -359,7 +359,7 @@ export function mountModel(host: HTMLElement, kind: Kind, o: ModelOpts = {}) {
       visible = en[0].isIntersecting;
       if (visible) draw();
     },
-    { rootMargin: '60% 0px 60% 0px' },
+    { rootMargin: '20% 0px 20% 0px' },
   ).observe(host);
 
   let last = performance.now();

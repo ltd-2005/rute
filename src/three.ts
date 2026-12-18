@@ -158,8 +158,7 @@ export interface ModelOpts {
 
 /** Mount a 3D object into `host` (absolutely positioned element). Returns a controller. */
 export function mountModel(host: HTMLElement, kind: Kind, o: ModelOpts = {}) {
-  const test = document.createElement('canvas');
-  if (!(test.getContext('webgl2') || test.getContext('webgl'))) {
+  if (!(window.WebGL2RenderingContext || window.WebGLRenderingContext)) {
     host.classList.add('no-webgl');
     return null;
   }
@@ -402,17 +401,42 @@ export function mountModel(host: HTMLElement, kind: Kind, o: ModelOpts = {}) {
   return { intro, state, pivot, renderer };
 }
 
-/** Mount every [data-model] holder in a root. Intro plays when the holder scrolls in. */
+type Holder = HTMLElement & { _intro?: () => void; _setScroll?: (v: number) => void };
+
+/** resolves once the home hero is fully prepared (pages without a hero: at once), 12 s at most */
+const heroGate = new Promise<void>((res) => {
+  if (!document.querySelector('.hero__couch') || (window as unknown as { __heroReady?: boolean }).__heroReady) return res();
+  window.addEventListener('hero:ready', () => res(), { once: true });
+  setTimeout(res, 12000);
+});
+
+/**
+ * Mount every [data-model] holder in a root. A holder gets its own renderer and downloads its
+ * model only once the hero is ready and the holder is within a screen of the viewport, so the
+ * hero never shares the GPU, the main thread or the network with models far down the page.
+ * Intro and scroll calls made before that are remembered and applied on mount.
+ */
 export function mountModels(root: ParentNode) {
-  root.querySelectorAll<HTMLElement>('[data-model]').forEach((el) => {
+  root.querySelectorAll<HTMLElement>('[data-model]').forEach((host) => {
+    const el = host as Holder;
     const kind = el.dataset.model as Kind;
     const opts: ModelOpts = JSON.parse(el.dataset.opts || '{}');
-    const m = mountModel(el, kind, { intro: 'drop', ...opts });
-    if (!m) return;
-    if (el.hasAttribute('data-manual')) {
-      (el as HTMLElement & { _intro?: () => void })._intro = m.intro;
-      return;
-    }
-    ScrollTrigger.create({ trigger: el, start: 'top 85%', once: true, onEnter: m.intro });
+    let m: ReturnType<typeof mountModel> | undefined;
+    let wantIntro = false, scrollV: number | undefined;
+    el._intro = () => (m ? m.intro() : (wantIntro = true));
+    el._setScroll = (v) => { scrollV = v; };
+    if (!env.reduced && !(el.hasAttribute('data-manual'))) ScrollTrigger.create({ trigger: el, start: 'top 85%', once: true, onEnter: () => el._intro?.() });
+    const mount = () => {
+      m = mountModel(el, kind, { intro: 'drop', ...opts });
+      if (!m) return;
+      if (scrollV !== undefined) el._setScroll?.(scrollV);
+      if (wantIntro) m.intro();
+    };
+    const io = new IntersectionObserver((en) => {
+      if (!en[0].isIntersecting) return;
+      io.disconnect();
+      heroGate.then(() => requestAnimationFrame(mount));
+    }, { rootMargin: '100% 0px 100% 0px' });
+    io.observe(el);
   });
 }

@@ -54,10 +54,10 @@ export function runIntro(onReveal: () => void) {
     })
       .to('.pre__bar', { scaleX: 0.8, duration: 1.7, ease: 'power2.inOut' }, 0)
       .to(rects, { yPercent: (i) => (i % 2 ? 6 : -6), duration: 0.35, ease: 'power2.inOut', yoyo: true, repeat: 1 }, 1.55);
-    // hold the finished logo until the hero has drawn (or 4.5 s at most), then fill the bar and leave
+    // hold the finished logo until the hero is fully prepared (shaders, textures, first frames), 9 s at most, then fill the bar and leave
     const HOLD = 2.3;
     tl.addPause(HOLD, () => {
-      Promise.race([heroReady(), new Promise((r) => setTimeout(r, 4500))]).then(() => {
+      Promise.race([heroReady(), new Promise((r) => setTimeout(r, 9000))]).then(() => {
         gsap.to('.pre__bar', { scaleX: 1, duration: 0.5, ease: 'power2.out', onComplete: () => { tl.play(); } });
       });
     });

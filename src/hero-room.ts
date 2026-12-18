@@ -24,6 +24,7 @@ const WIN = { z: 2.0, half: 1.0, sill: 0.6, head: 3.0, transom: 2.3 };
 const SUN = new THREE.Vector3(1.3, -0.55, -1);
 
 /** muted grade shared with the photos: low saturation, lifted blacks, warm highlights */
+const SHADOW = 1640, SHADOW_LOW = 820; // shadow maps 20% smaller per side than before (2048 / 1024)
 const MARGIN = 1.12; // the baked room is 12% larger than the screen so it can drift
 const GRADE = 'saturate(0.7) contrast(1.12) brightness(1.03) sepia(0.05)';
 const grade = (src: HTMLCanvasElement, dst: CanvasRenderingContext2D, w: number, h: number) => {
@@ -327,12 +328,12 @@ export function mountHeroRoom(hero: HTMLElement) {
   const cam = new THREE.PerspectiveCamera(34, 1, 0.05, 40);
   const rays = makeRays();
   let dirty = true;
-  let roomReady = false, couchReady = false, shadowsDirty = true;
+  let roomReady = false, couchReady = false, couchFailed = false, shadowsDirty = true;
   let texLeft = 3;
   const { room, occluders } = buildRoom(() => {
     texLeft--;
     dirty = true;
-    if (!texLeft) { shadowsDirty = true; roomReady = true; needBake = true; bg.classList.add('is-in'); }
+    if (!texLeft) { shadowsDirty = true; roomReady = true; needBake = true; arrive(); }
   });
   scene.add(room, occluders);
   const front = new THREE.Group(); // drawn over HVERDAG: the couch and the vase
@@ -350,7 +351,7 @@ export function mountHeroRoom(hero: HTMLElement) {
   sun.target.position.copy(winC).addScaledVector(SUN, WIN.z);
   sun.position.copy(sun.target.position).addScaledVector(SUN, -9);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.set(SHADOW, SHADOW);
   Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 5, bottom: -5, near: 0.5, far: 26 });
   sun.shadow.radius = 5;
   sun.shadow.bias = -0.0004;
@@ -368,7 +369,7 @@ export function mountHeroRoom(hero: HTMLElement) {
   key.position.set(LEFT_X + 0.35, 1.75, COUCH_Z + 0.9);
   key.target.position.set(COUCH_X + 0.9, 0.25, COUCH_Z - 0.1);
   key.castShadow = true;
-  key.shadow.mapSize.set(env.lowPower ? 1024 : 2048, env.lowPower ? 1024 : 2048);
+  key.shadow.mapSize.set(env.lowPower ? SHADOW_LOW : SHADOW, env.lowPower ? SHADOW_LOW : SHADOW);
   Object.assign(key.shadow.camera, { near: 0.3, far: 14 });
   key.shadow.radius = 7;
   key.shadow.bias = -0.0006;
@@ -527,25 +528,56 @@ export function mountHeroRoom(hero: HTMLElement) {
     couchReady = true;
     shadowsDirty = true;
     needBake = true;
-    dirty = true;
-    fg.classList.add('is-in');
-  }).catch(() => {});
+    arrive();
+  }).catch(() => { couchFailed = true; arrive(); });
 
   // Nothing in the hero follows the mouse. The room and the couch are each drawn once (again only
   // on resize or when an asset arrives); scrolling moves the two finished pictures with a
   // pre-made parallax on the compositor, so the GPU never redraws them.
   new ResizeObserver(resize).observe(host);
   resize();
-  let announced = false;
+  // Nothing is drawn until the room textures and the couch are both in. Then, while the welcome
+  // screen still covers the page, everything is prepared in small steps so no step can freeze
+  // the logo animation: shaders compile off the main thread, textures upload one per task, the
+  // room is baked and the couch drawn, the canvases fade in, the hero photo is decoded and two
+  // frames have painted. Only then does the welcome screen get its "ready".
+  const yieldNow = () => ((globalThis as unknown as { scheduler?: { yield?: () => Promise<void> } }).scheduler?.yield?.() ?? new Promise<void>((r) => setTimeout(r, 0)));
+  const frames = (n: number) => new Promise<void>((r) => { const f = () => (n-- > 0 ? requestAnimationFrame(f) : r()); f(); });
+  let preparing = false, prepared = false;
+  function arrive() {
+    if (preparing || !roomReady || !(couchReady || couchFailed)) return;
+    preparing = true;
+    (async () => {
+      try {
+        scene.updateMatrixWorld(true);
+        try { await renderer.compileAsync(scene, cam); } catch { /* compiled on first draw instead */ }
+        const seen = new Set<THREE.Texture>();
+        const maps: THREE.Texture[] = [];
+        scene.traverse((o) => {
+          const mat = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+          if (!mat) return;
+          for (const t of [mat.map, mat.normalMap, mat.bumpMap, mat.roughnessMap, mat.metalnessMap, mat.alphaMap, mat.aoMap]) if (t && !seen.has(t)) { seen.add(t); maps.push(t); }
+        });
+        for (const t of maps) { renderer.initTexture(t); await yieldNow(); }
+        prepared = true;
+        dirty = true;
+        await new Promise<void>((r) => gsap.ticker.add(function f() { if (!dirty) { gsap.ticker.remove(f); r(); } }));
+        bg.classList.add('is-in');
+        fg.classList.add('is-in');
+        const photo = hero.querySelector<HTMLImageElement>('.hero__bg .ph img');
+        await Promise.race([photo?.decode?.().catch(() => {}) ?? Promise.resolve(), new Promise((r) => setTimeout(r, 1500))]);
+        await frames(2);
+      } finally {
+        (window as unknown as { __heroReady?: boolean }).__heroReady = true;
+        window.dispatchEvent(new Event('hero:ready'));
+      }
+    })();
+  }
   gsap.ticker.add(() => {
     if (!dirty) return;
+    if (!prepared) { dirty = false; return; }
     dirty = false;
     draw();
-    if (!announced && roomReady && couchReady) {
-      announced = true;
-      (window as unknown as { __heroReady?: boolean }).__heroReady = true;
-      window.dispatchEvent(new Event('hero:ready'));
-    }
   });
   let lastScroll = -1;
   const scrollTo = (p: number) => {

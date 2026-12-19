@@ -22,11 +22,22 @@ export const T = {
 };
 
 const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
+/** Integrated or mobile GPUs (Intel, built-in Radeon, Mali, Adreno, PowerVR) start on the light settings. */
+function weakGpu(): boolean {
+  try {
+    const gl = document.createElement('canvas').getContext('webgl') as WebGLRenderingContext | null;
+    const ext = gl?.getExtension('WEBGL_debug_renderer_info');
+    const name = ext ? String(gl!.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : '';
+    return /intel|mali|adreno|powervr|apple gpu.*(a1\d)|radeon(?! (rx|pro))|swiftshader/i.test(name);
+  } catch {
+    return false;
+  }
+}
 export const env = {
   reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
   fine: matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1024px)').matches,
   desktop: matchMedia('(min-width: 1024px)').matches,
-  lowPower: (nav.hardwareConcurrency || 8) <= 4 || (nav.deviceMemory ?? 8) <= 4 || !!nav.connection?.saveData,
+  lowPower: (nav.hardwareConcurrency || 8) <= 4 || (nav.deviceMemory ?? 8) <= 4 || !!nav.connection?.saveData || weakGpu(),
 };
 export const S = () => Math.min(window.innerWidth, 2400) / 1440;
 

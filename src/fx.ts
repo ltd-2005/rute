@@ -243,8 +243,10 @@ export function initFooterStage() {
     return;
   }
   // continuous slow drift, never still
-  gsap.fromTo(img, { scale: 1.12, xPercent: -2.5 }, { scale: 1.22, xPercent: 2.5, duration: 16, ease: 'sine.inOut', repeat: -1, yoyo: true });
-  gsap.to(qs('.fst__ht', st), { backgroundPositionX: '240px', duration: 30, ease: 'none', repeat: -1 });
+  const drift = gsap.fromTo(img, { scale: 1.12, xPercent: -2.5 }, { scale: 1.22, xPercent: 2.5, duration: 16, ease: 'sine.inOut', repeat: -1, yoyo: true, paused: true });
+  const dots = gsap.to(qs('.fst__ht', st), { backgroundPositionX: '240px', duration: 30, ease: 'none', repeat: -1, paused: true });
+  // the endless drifts only run while the footer stage is near the screen
+  new IntersectionObserver(([e]) => { if (e.isIntersecting) { drift.resume(); dots.resume(); } else { drift.pause(); dots.pause(); } }, { rootMargin: '10% 0px' }).observe(st);
   const tl = gsap.timeline({ scrollTrigger: { trigger: st, start: 'top 85%', end: 'top 5%', scrub: 0.8 } });
   tl.fromTo(slats, { scaleY: 1 }, { scaleY: 0, ease: 'power2.in', stagger: { each: 0.06, from: 'end' }, duration: 0.6 }, 0)
     .fromTo(words[0], { xPercent: -30, opacity: 0 }, { xPercent: 0, opacity: 1, ease: 'power3.out', duration: 0.6 }, 0.2)

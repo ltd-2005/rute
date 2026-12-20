@@ -74,31 +74,6 @@ ${marquee(['Plain furniture', 4, 'for', 9, 'everyday homes', 14, 'made', 20, 'in
     .join('')}
 </section>
 
-<section class="measure" data-measure aria-label="The Eik table and chairs, measured">
-  <div class="measure__pin">
-    <div class="measure__cols wrap g4" aria-hidden="true">${[1, 2, 3, 4]
-      .map((n) => `<div class="mcol"><i class="mcol__fill"></i><span class="mono mcol__n">0${n}</span></div>`)
-      .join('')}</div>
-    <ol class="measure__steps small" aria-hidden="true">
-      <li class="is-on">Length</li><li>Width</li><li>Seat height</li><li>Seats</li>
-    </ol>
-    <div class="three measure__chair" data-model="table" data-manual data-opts='{"rotY":-0.7,"follow":0.3,"zoom":1.02,"spot":true,"noFloor":true,"file":"table-set.glb"}'></div>
-    <div class="measure__words wrap" aria-hidden="true">
-      ${[
-        ['140 cm', 'Length'],
-        ['80 cm', 'Width'],
-        ['45 cm', 'Seat height'],
-        ['4 people', 'Seats'],
-      ]
-        .map(
-          ([a, b]) => `<div class="mw"><span class="h-xl upper mw__l"><span>${a}</span></span><span class="h-xl upper mw__r"><span>${b}</span></span></div>`,
-        )
-        .join('')}
-    </div>
-    <p class="sr">The Eik table and chairs: table 140 by 80 cm, seat height 45 cm, seats four people.</p>
-  </div>
-</section>
-
 <section class="fall" data-fall aria-label="Furniture is a tool, and good tools last">
   <div class="fall__pin wrap">
     <p class="fall__row"><i class="sq"></i><span class="fw">FURNITURE</span></p>
@@ -182,7 +157,6 @@ ${marquee(['Lysvik', 37, 'Fjellheim', 38, 'Havøy', 39, 'Free coffee', 42, 'Sit 
       gsap.to(qs('.hero__rute', hero), { yPercent: 30, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
     }
 
-    measureScene(root);
     fallScene(root);
     filterCards(root);
     initAccordions(root);
@@ -226,52 +200,6 @@ export function playManual(scope: HTMLElement, delay = 0.15) {
       },
     });
   });
-}
-
-function measureScene(root: HTMLElement) {
-  const sec = qs('[data-measure]', root);
-  const pin = qs('.measure__pin', sec);
-  const fills = qsa('.mcol__fill', sec);
-  const nums = qsa('.mcol__n', sec);
-  const pairs = qsa('.mw', sec);
-  const steps = qsa('.measure__steps li', sec);
-  const chair = qs('.measure__chair', sec) as HTMLElement & { _intro?: () => void; _setScroll?: (v: number) => void };
-
-  const turn = (p: number) => chair._setScroll?.(p * Math.PI * 2);
-  if (env.reduced || !env.desktop) {
-    sec.classList.add('is-static');
-    chair._intro?.();
-    if (!env.reduced) ScrollTrigger.create({ trigger: sec, start: 'top bottom', end: 'bottom top', onUpdate: (st) => turn(st.progress) });
-    return;
-  }
-  gsap.set(qsa('.mw span span', sec), { yPercent: 140 });
-  // the table set drops in as the section comes up, before the pin starts
-  ScrollTrigger.create({ trigger: sec, start: 'top 70%', once: true, onEnter: () => chair._intro?.() });
-  const tl = gsap.timeline({
-    defaults: { ease: 'power2.inOut' },
-    scrollTrigger: {
-      trigger: sec,
-      start: 'top top',
-      end: '+=320%',
-      pin,
-      scrub: 0.8,
-      onUpdate: (st) => {
-        turn(st.progress);
-        const i = Math.min(3, Math.floor(st.progress * 4.2 - 0.2));
-        steps.forEach((s, k) => s.classList.toggle('is-on', k === Math.max(0, i)));
-      },
-    },
-  });
-  tl.from(fills, { scaleY: 0, transformOrigin: 'top', stagger: 0.06, duration: 0.6, ease: 'power1.inOut' })
-    .to(fills, { opacity: 0, duration: 0.4, stagger: 0.04, ease: 'power1.inOut' }, 0.75)
-    .from(nums, { opacity: 0, yPercent: 60, stagger: 0.05, duration: 0.3, ease: 'power3.out' }, 0.9);
-  pairs.forEach((p, i) => {
-    const spans = qsa('span span', p);
-    const t = 1.1 + i * 1.1;
-    tl.to(spans, { yPercent: 0, duration: 0.45, ease: 'power3.out', stagger: 0.08 }, t);
-    if (i < pairs.length - 1) tl.to(spans, { yPercent: -140, duration: 0.4, ease: 'power3.in', stagger: 0.06 }, t + 0.75);
-  });
-  tl.to({}, { duration: 0.3 });
 }
 
 function fallScene(root: HTMLElement) {

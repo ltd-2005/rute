@@ -8,8 +8,6 @@ shrink() { # file size
   npx --yes @gltf-transform/cli meshopt "/tmp/$1.r.glb" "$1.glb" --level medium
 }
 shrink sofa 410
-shrink chair 820
-shrink table-set 820
 node -e "
 const sharp=require('sharp');
 const jobs=[['room-floor',1638,1638],['room-wall',1638,819],['room-wall-bump',819,410]];

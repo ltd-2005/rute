@@ -103,21 +103,6 @@ export const product: Page = {
     </div>
   </div>
 </section>
-<section class="section wrap viewer" aria-label="The Ask chair in 3D">
-  <div class="g4 sec-head"><h2 class="c12 h-xl" data-chars>Turn it around</h2><p class="c34 small" data-lines>Drag the chair to look underneath. The drawing shows the sizes that matter at a table.</p></div>
-  <div class="viewer__stage glow-host">
-    <div class="glow"></div>
-    <div class="three viewer__three" data-model="chair" data-opts='{"rotY":-0.6,"follow":0.25,"drag":true,"autoSpin":0.12,"zoom":1.1,"spot":true,"noFloor":true}'></div>
-    <svg class="viewer__dims" viewBox="0 0 400 440" fill="none" stroke="currentColor" stroke-width="1" aria-label="Seat height 45 cm, depth 52 cm, height 79 cm">
-      <path data-draw="2.2" d="M70 40 V400 M60 40 H80 M60 400 H80"/>
-      <path data-draw="1.8" d="M120 230 V400 M110 230 H130 M110 400 H130"/>
-      <path data-draw="1.6" d="M160 420 H360 M160 410 V430 M360 410 V430"/>
-      <text x="40" y="220" font-size="12" fill="currentColor" stroke="none" font-family="IBM Plex Mono" transform="rotate(-90 40 220)">79 cm</text>
-      <text x="138" y="320" font-size="12" fill="currentColor" stroke="none" font-family="IBM Plex Mono">45</text>
-      <text x="245" y="415" font-size="12" fill="currentColor" stroke="none" font-family="IBM Plex Mono">52 cm</text>
-    </svg>
-  </div>
-</section>
 <section class="section wrap" aria-label="Goes well with">
   <div class="g4 sec-head"><h2 class="c12 h-xl" data-chars>Goes with</h2></div>
   <div class="cards g4">${productCards([products[4], products[1], products[11], products[6]], 4)}</div>

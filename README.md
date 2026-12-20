@@ -58,7 +58,7 @@ To rebuild the prompt file after changing the photo list or `BATCHES` in `src/da
 
 ## Swapping in real 3D models
 
-The sofa, chair, stool, lamp, shelf and table are low-poly placeholders built in `src/three.ts`. To use a real model, put a `.glb` file in `public/models/` and name it in `MODEL_FILES` at the top of `src/three.ts`, for example `sofa: 'sofa.glb'`. The model is scaled to fit the same space and keeps the pointer, scroll and drag behaviour.
+The sofa, stool, lamp and shelf are low-poly placeholders built in `src/three.ts`. To use a real model, put a `.glb` file in `public/models/` and name it in `MODEL_FILES` at the top of `src/three.ts`, for example `sofa: 'sofa.glb'`. The model is scaled to fit the same space and keeps the pointer, scroll and drag behaviour.
 
 ## Notes
 

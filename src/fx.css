@@ -216,10 +216,6 @@ html::-webkit-scrollbar { display: none; }
 @keyframes shimmer { from { background-position: 0 0, 0 0; } to { background-position: 44px 0, 0 0; } }
 @media (prefers-reduced-motion: reduce) { [data-ripple]::before { display: none; } }
 
-/* Measuring scene: the 3D set gets the whole stage so it never meets a canvas edge while turning */
-.measure__chair { left: var(--rail); right: var(--mr); width: auto; top: 8%; height: auto; bottom: calc(150 * var(--s)); z-index: 2; }
-.measure.is-static .measure__chair { right: auto; bottom: auto; height: 50vh; }
-
 
 /* glare: each letter paints a shared highlight at the pointer, clipped to its own shape */
 .hero .gl {

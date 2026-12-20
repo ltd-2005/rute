@@ -12,13 +12,9 @@ import { BASE } from './lib';
  */
 export const MODEL_FILES: Partial<Record<Kind, string>> = {
   sofa: 'sofa.glb', // leather couch from Đạt, compressed with meshopt
-  chair: 'chair.glb', // chair from Đạt, compressed with meshopt
 };
 
-/** Turn a supplied model so its front faces the camera like the stand-in does. */
-const MODEL_YAW: Partial<Record<Kind, number>> = { chair: Math.PI };
-
-export type Kind = 'sofa' | 'chair' | 'stool' | 'lamp' | 'shelf' | 'table';
+export type Kind = 'sofa' | 'stool' | 'lamp' | 'shelf';
 
 const C = {
   wool: '#4f5d46',
@@ -55,25 +51,6 @@ function buildSofa(): THREE.Group {
     const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.022, 0.13, 6), oak);
     g.add(at(leg, x * 0.98, 0.065, z * 0.36));
   }
-  return g;
-}
-
-function buildChair(): THREE.Group {
-  const g = new THREE.Group();
-  const ash = mat(C.ash, 0.7);
-  const cord = mat('#c9b48c', 0.95);
-  for (const x of [-1, 1]) {
-    g.add(at(box(0.04, 0.45, 0.04, ash, 0.008, 1), x * 0.2, 0.225, 0.19));
-    const post = box(0.04, 0.82, 0.04, ash, 0.008, 1);
-    post.rotation.x = -0.08;
-    g.add(at(post, x * 0.2, 0.41, -0.2));
-  }
-  g.add(at(box(0.44, 0.035, 0.42, cord, 0.01, 1), 0, 0.45, 0));
-  const rail = box(0.46, 0.08, 0.03, ash, 0.01, 1);
-  rail.rotation.x = -0.12;
-  g.add(at(rail, 0, 0.74, -0.24));
-  g.add(at(box(0.42, 0.025, 0.025, ash, 0.006, 1), 0, 0.56, -0.22));
-  for (const z of [-1, 1]) g.add(at(box(0.4, 0.025, 0.025, ash, 0.006, 1), 0, 0.16, z * 0.19));
   return g;
 }
 
@@ -122,22 +99,11 @@ function buildShelf(): THREE.Group {
   return g;
 }
 
-function buildTable(): THREE.Group {
-  const g = new THREE.Group();
-  const o = mat(C.oak, 0.6);
-  g.add(at(box(2.2, 0.045, 0.9, o, 0.01, 1), 0, 0.74, 0));
-  for (const x of [-1, 1]) for (const z of [-1, 1]) g.add(at(box(0.06, 0.72, 0.06, o, 0.01, 1), x * 1.0, 0.36, z * 0.36));
-  for (const z of [-1, 1]) g.add(at(box(1.94, 0.07, 0.03, o, 0.005, 1), 0, 0.68, z * 0.36));
-  return g;
-}
-
 const BUILD: Record<Kind, () => THREE.Group> = {
   sofa: buildSofa,
-  chair: buildChair,
   stool: buildStool,
   lamp: buildLamp,
   shelf: buildShelf,
-  table: buildTable,
 };
 
 export interface ModelOpts {
@@ -147,7 +113,6 @@ export interface ModelOpts {
   scroll?: number; // extra turn across the host's scroll range
   zoomM?: number; // camera distance on phones
   spot?: boolean; // bright, concentrated studio light
-  file?: string; // a model in public/models/ for this spot only
   noFloor?: boolean; // no contact shadow under the model
   drag?: boolean; // turn by dragging
   zoom?: number;
@@ -261,7 +226,7 @@ export function mountModel(host: HTMLElement, kind: Kind, o: ModelOpts = {}) {
     };
     'requestIdleCallback' in window ? requestIdleCallback(run, { timeout: 1200 }) : setTimeout(run, 200);
   };
-  const file = o.file ?? MODEL_FILES[kind];
+  const file = MODEL_FILES[kind];
   if (file) {
     // real model: nothing shows until it arrives; the low-poly stand-in only if loading fails
     const loader = new GLTFLoader();
@@ -277,8 +242,7 @@ export function mountModel(host: HTMLElement, kind: Kind, o: ModelOpts = {}) {
               const m = c as THREE.Mesh;
               if (m.isMesh) m.frustumCulled = false;
             });
-            gltf.scene.rotation.y = MODEL_YAW[kind] ?? 0;
-            fit(gltf.scene);
+                        fit(gltf.scene);
             host.classList.add('is-loaded');
           } catch (err) {
             console.error(err);

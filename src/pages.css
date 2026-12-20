@@ -37,31 +37,6 @@
 .lst__img { grid-row: 2; display: block; }
 @media (max-width: 767px) { .lst__item .barblock, .lst__img { grid-row: auto; } .lst__item { margin-bottom: 56px; row-gap: 16px; } }
 
-/* Measure scene */
-.measure { position: relative; z-index: 2; }
-.measure__pin { position: relative; height: 100vh; height: 100svh; overflow: hidden; background: var(--bg); }
-.measure__cols { position: absolute; inset: 0; height: 100%; }
-.mcol { position: relative; height: 100%; border-left: 1px solid var(--rule); border-right: 1px solid var(--rule); }
-.mcol__fill { position: absolute; inset: 0; background: var(--ground); }
-.mcol__n { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: var(--mute); }
-.measure__steps { position: absolute; top: calc(120 * var(--s)); left: calc(var(--rail) + 660 * var(--s)); z-index: 3; }
-.measure__steps li { color: var(--mute); transition: color 0.4s; position: relative; padding-left: 12px; }
-.measure__steps li::before { content: ''; position: absolute; left: 0; top: 0.45em; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); transform: scale(0); transition: transform 0.5s var(--settle); }
-.measure__steps li.is-on { color: var(--ink); }
-.measure__steps li.is-on::before { transform: scale(1); }
-.measure__chair { left: calc(var(--rail) + 330 * var(--s)); width: calc(650 * var(--s)); top: 14%; height: 62%; z-index: 2; }
-.measure__words { position: absolute; left: 0; right: 0; bottom: calc(10 * var(--s)); z-index: 3; height: calc(110 * var(--s)); }
-.mw { position: absolute; inset: 0 var(--mr) 0 var(--rail); display: flex; justify-content: space-between; align-items: flex-end; }
-.mw > span { overflow: clip; display: block; line-height: 1; padding: .06em 0 .08em; }
-.mw > span > span { display: block; }
-.measure.is-static .measure__pin { height: auto; padding: 100px 0; }
-.measure.is-static .measure__chair { position: relative; left: auto; width: 100%; height: 50vh; top: 0; }
-.measure.is-static .measure__words { position: relative; height: auto; }
-.measure.is-static .mw { position: relative; inset: auto; padding: 0 20px; flex-wrap: wrap; gap: 4px 16px; margin-bottom: 12px; }
-.measure.is-static .mw span { font-size: 36px; }
-.measure.is-static .mcol__fill, .measure.is-static .measure__steps { display: none; }
-.measure.is-static .measure__cols { display: none; }
-
 /* Falling sentence */
 .fall { position: relative; z-index: 2; }
 .fall__pin { position: relative; height: 100vh; height: 100svh; display: flex; flex-direction: column; justify-content: center; background: var(--bg); overflow: hidden; }
@@ -263,10 +238,6 @@
 .spec__pm::before, .spec__pm::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: currentColor; transition: transform 0.6s var(--settle); }
 .spec__pm::after { transform: rotate(90deg); }
 .is-open > .spec__b .spec__pm::after, .is-open > .svc__b .spec__pm::after { transform: rotate(0deg); }
-
-.viewer__stage { position: relative; height: 80vh; min-height: 480px; background: var(--ground); overflow: hidden; }
-.viewer__three { inset: 0; }
-.viewer__dims { position: absolute; left: calc(40 * var(--s)); bottom: 30px; width: min(30%, 260px); height: auto; color: var(--ink); pointer-events: none; }
 
 .room__pic { position: relative; margin-top: calc(30 * var(--s)); }
 .spot { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; z-index: 4; display: grid; place-items: center; }

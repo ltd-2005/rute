@@ -58,7 +58,20 @@ To rebuild the prompt file after changing the photo list or `BATCHES` in `src/da
 
 ## Hero before / after photos
 
-The home hero is two matching photos of one room: `public/images/hero-after.jpg` (furnished) and `public/images/hero-before.jpg` (run-down, mostly empty). Both must be 16:9 with the same camera. Prompts are in `docs/hero-prompts.md`. A switch picks which one is shown, and hovering reveals the other one under the pointer.
+The hero is two matching photos, `public/images/hero-before.webp` and `public/images/hero-after.webp` (same size, framing and camera), plus `hero-mask.png`, a half-size difference mask (red channel = mean absolute RGB difference x4, blurred about 6 px). The mask only tells the shader where the photos differ.
+
+`src/hero-switch.ts` draws them in a WebGL2 canvas over the plain `<img>`: the pointer warms a 440x214 grid, and the other photo shows wherever that warmth beats a noisy threshold. Without WebGL2 it falls back to a soft round window on a 2D canvas, and with reduced motion it shows one still patch. The Before | After switch picks which photo is the base; pressing it warms the whole grid so the other photo takes over, then the roles swap.
+
+To change the photos, replace the two .webp files and rebuild the mask:
+
+```py
+from PIL import Image, ImageFilter
+import numpy as np
+a, b = (Image.open(p).convert('RGB') for p in ('after.png', 'before.png'))
+h = (a.width // 2, a.height // 2)
+d = np.clip(np.abs(np.asarray(a.resize(h), np.float32) - np.asarray(b.resize(h), np.float32)).mean(2) / 255 * 4, 0, 1)
+Image.fromarray((d * 255).astype('uint8'), 'L').filter(ImageFilter.GaussianBlur(3)).save('public/images/hero-mask.png')
+```
 
 ## Notes
 

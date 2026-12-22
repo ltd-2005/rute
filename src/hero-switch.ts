@@ -37,21 +37,27 @@ void main(){
   vec2 p = vec2(gl_FragCoord.x, uRes.y-gl_FragCoord.y);
   vec2 uv = (p-uOff)/uSize;
   vec3 base = texture(uBase,uv).rgb;
-  vec3 other = texture(uOther,uv).rgb;
   float mk = texture(uMask,uv).r;
   float g = growAt(uv);
-  float n = .62*fbm(uv*vec2(16.,7.8)+vec2(uTime*.01,0.)) + .38*fbm(uv*vec2(90.,44.));
+  // slow, smooth noise so the edge flows like a liquid instead of fraying
+  float n = .86*fbm(uv*vec2(9.,4.4)+vec2(uTime*.025,uTime*.015)) + .14*fbm(uv*vec2(34.,17.)-vec2(0.,uTime*.02));
   const vec3 L = vec3(.3,.59,.11);
-  float detail = dot(textureLod(uOther,uv,1.2).rgb,L) - dot(textureLod(uOther,uv,3.5).rgb,L);
-  detail *= smoothstep(.05,.45,mk);
-  float th = -.05 + .95*n - .2*mk - .4*detail;
-  float aa = max(fwidth(g-th)*1.5, .004);
-  float m = smoothstep(-aa, aa+.03, g-th);
+  float th = -.05 + .95*n - .2*mk;
+  float d = g - th;
+  vec2 gr = vec2(dFdx(d), dFdy(d));
+  float gl = length(gr);
+  vec2 nrm = gl > 1e-6 ? gr/gl : vec2(0.);
+  // meniscus: a soft band just inside the edge that bends the photo underneath like a lens
+  float band = smoothstep(0.,.025,d) * (1. - smoothstep(.025,.11,d));
+  vec3 other = texture(uOther, uv - nrm*band*vec2(.0045,.008)).rgb;
+  float m = smoothstep(-.012, .075, d);
   m *= smoothstep(.005,.05,g);
   vec3 col = mix(base, other, m);
-  float edge = smoothstep(th-.16,th,g) * (1.-smoothstep(th+.02,th+.16,g)) * smoothstep(.005,.05,g);
-  float flicker = .75 + .25*sin(uTime*3.+n*40.);
-  col += edge*flicker*smoothstep(.1,.5,mk)*vec3(1.,.94,.7)*(.2+.32*dot(col,L));
+  band *= smoothstep(.005,.05,g);
+  // thin shaded rim and a glossy highlight from the upper left
+  col *= 1. - .1*band;
+  float spec = pow(max(dot(nrm, normalize(vec2(-.55,-.85))), 0.), 4.) * band;
+  col += spec*smoothstep(.1,.5,mk)*.3*vec3(1.,.99,.96);
   outColor = vec4(col,1.);
 }`;
 
@@ -101,7 +107,7 @@ export function mountHeroSwitch(hero: HTMLElement) {
     dw = IW * s; dh = IH * s;
     ox = (W - dw) * 0.5; oy = (H - dh) * FOCUS_Y;
   };
-  const radius = () => Math.min(377, Math.max(170, canvas.clientWidth * 0.234)) * dpr;
+  const radius = () => Math.min(452, Math.max(204, canvas.clientWidth * 0.281)) * dpr;
 
   // pointer, in image units 0..1 (null = away)
   let pointer: { u: number; v: number } | null = null;

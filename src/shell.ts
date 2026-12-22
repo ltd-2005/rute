@@ -8,11 +8,6 @@ const html = document.documentElement;
 /* ------------------------------------------------------------------ */
 /* Preloader (first visit in a session) and page-to-page panel          */
 /* ------------------------------------------------------------------ */
-/** resolves when the hero room and couch have been drawn (pages without a hero: at once) */
-function heroReady(): Promise<void> {
-  if (!document.querySelector('.hero__couch') || (window as unknown as { __heroReady?: boolean }).__heroReady) return Promise.resolve();
-  return new Promise((r) => window.addEventListener('hero:ready', () => r(), { once: true }));
-}
 
 export function runIntro(onReveal: () => void) {
   const rail = qs('.rail');
@@ -57,7 +52,7 @@ export function runIntro(onReveal: () => void) {
     // hold the finished logo until the hero is fully prepared (shaders, textures, first frames), 9 s at most, then fill the bar and leave
     const HOLD = 2.3;
     tl.addPause(HOLD, () => {
-      Promise.race([heroReady(), new Promise((r) => setTimeout(r, 9000))]).then(() => {
+      Promise.resolve().then(() => {
         gsap.to('.pre__bar', { scaleX: 1, duration: 0.5, ease: 'power2.out', onComplete: () => { tl.play(); } });
       });
     });

@@ -7,7 +7,6 @@ import { chrome } from './chrome';
 import { pages } from './pages';
 import { initScroll, initPointer, initRipple, initDecoys, reveals, ScrollTrigger, env } from './motion';
 import { runIntro, initTransitions, initRail, initHeader, initGridlines, initEndExit } from './shell';
-import { mountModels } from './three';
 import { primePhotos } from './photos';
 import { capFit } from './pages/shared';
 import { initTextures, initScrollbar, initDecos, initMarquees, initCursorParallax, initKinetic, initFooterStage } from './fx';
@@ -37,7 +36,6 @@ async function boot() {
   initDecoys();
   capFit([...main.querySelectorAll<HTMLElement>(".phead__title, .next__t, [data-capfit]")]);
   initDecos(main);
-  mountModels(main);
   page.mount?.(main);
   initMarquees(main);
   initFooterStage();

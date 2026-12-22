@@ -16,7 +16,6 @@ export const collectionsPage: Page = {
     <p class="c12 lead" data-lines data-manual>Six families of furniture, each named after what it is made of. <strong>Mix them; they were drawn to sit together.</strong></p>
     <p class="c4 small" data-lines data-manual>55 pieces in stock or made to order in 6-8 weeks.</p>
   </div>
-  <div class="three phead__three phead__three--tall" data-model="shelf" data-manual data-opts='{"rotY":-0.45,"follow":0.5,"zoom":1.25}'></div>
 </section>
 <nav class="wrap colnav" aria-label="Jump to a collection">
   <ul class="colnav__in dim">${collections.map((c) => `<li><a class="u" href="#${c.name.toLowerCase()}" data-jump>${c.n} ${c.name}</a></li>`).join('')}</ul>

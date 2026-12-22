@@ -4,9 +4,38 @@ import { ph, btn, link, barRow, qs, qsa } from '../lib';
 import { gsap, ScrollTrigger, Flip, env, SplitText, padMasks } from '../motion';
 import { fitText, openStatus, scrubWords, accordion, productCards, filterCards, journalPreview, initAccordions, initJournalPreview } from './shared';
 import type { Page } from './types';
-import { mountHeroRoom } from '../hero-room';
+import { mountHeroSwitch } from '../hero-switch';
 
-let heroRoom: ReturnType<typeof mountHeroRoom> | null = null;
+const base = import.meta.env.BASE_URL;
+
+const showcase = [
+  { name: 'Joint', img: 2, text: 'Dovetailed by hand and checked against the bench before it leaves Kaivegen.' },
+  { name: 'Cloth', img: 6, text: 'Wool from one flock, woven in one mill and tight enough to outlast the frame.' },
+  { name: 'Light', img: 7, text: 'Pleated paper shades and warm bulbs, made for the six hours of winter daylight.' },
+  { name: 'Grain', img: 48, text: 'Boards are picked by eye, so the grain runs the same way across the whole table.' },
+  { name: 'Shelf', img: 15, text: 'Ash uprights and loose shelves you can move. Nothing is glued that you may want to change.' },
+];
+
+const shwTile = (t: (typeof showcase)[number], def: boolean) => `<article class="shw__t${def ? ' is-def is-on' : ''}" tabindex="0">
+  <div class="shw__m">${ph(t.img, { cls: 'ph--fill', r: 'none', par: 0, ripple: false })}</div>
+  <div class="shw__cap"><h3 class="shw__n">${t.name}</h3><p class="shw__d small">${t.text}</p></div>
+</article>`;
+
+/** Bento rows: the tile under the pointer grows, the others in its row give way; leaving restores the row's default. */
+function showcaseRows(root: HTMLElement) {
+  qsa('[data-shw]', root).forEach((row) => {
+    const tiles = qsa('.shw__t', row);
+    const on = (t: HTMLElement | null) => tiles.forEach((o) => o.classList.toggle('is-on', o === t));
+    const def = () => on(tiles.find((o) => o.classList.contains('is-def')) ?? null);
+    tiles.forEach((t) => {
+      t.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') on(t); });
+      t.addEventListener('focus', () => on(t));
+      t.addEventListener('click', () => on(t));
+    });
+    row.addEventListener('pointerleave', (e) => { if ((e as PointerEvent).pointerType === 'mouse') def(); });
+    row.addEventListener('focusout', (e) => { if (!row.contains((e as FocusEvent).relatedTarget as Node)) def(); });
+  });
+}
 
 const layout = [
   // bar span, title column, image column, image options
@@ -22,11 +51,22 @@ export const home: Page = {
   word: 'Lysvik',
   render() {
     return `
-<section class="hero" data-hero aria-label="Introduction">
-  <div class="hero__bg"><div class="hero__pan">${ph(1, { cls: 'ph--fill', r: 'none', par: 0, eager: true, ripple: false })}</div><canvas class="hero__room" aria-hidden="true"></canvas><i class="ph-dt hero__dt" aria-hidden="true"></i><div class="hero__veil"></div><div class="hero__light" aria-hidden="true"></div></div>
+<section class="hero" data-hero data-state="after" aria-label="Introduction">
+  <div class="hero__bg">
+    <div class="hero__stage">
+      <img class="hero__img hero__img--after" src="${base}images/hero-after.jpg" alt="A bright, fully furnished living room with a green wool sofa, oak floor and shelves" width="1920" height="1080" decoding="async" fetchpriority="high" draggable="false" />
+      <img class="hero__img hero__img--before" src="${base}images/hero-before.jpg" alt="The same room before renovation: bare, stained walls, a worn floor and almost no furniture" width="1920" height="1080" decoding="async" fetchpriority="high" draggable="false" />
+    </div>
+    <div class="hero__veil"></div>
+  </div>
+  <div class="hero__switch" role="group" aria-label="Show the room before or after renovation">
+    <i class="hero__thumb" aria-hidden="true"></i>
+    <button type="button" class="hero__opt" data-state-btn="before" aria-pressed="false">Before</button>
+    <button type="button" class="hero__opt" data-state-btn="after" aria-pressed="true">After</button>
+  </div>
+  <p class="hero__hint mono" aria-hidden="true"><span data-hint>Hover to see it before</span></p>
   <h1 class="hero__word"><span class="sr">RUTE, everyday furniture from Lysvik</span><span class="hero__fit" data-chars data-manual aria-hidden="true">HVERDAG</span></h1>
   <p class="hero__rute" aria-hidden="true"><span class="hero__fit2" data-chars data-manual>RUTE</span></p>
-  <div class="hero__fg" aria-hidden="true"><canvas class="hero__couch"></canvas></div>
   <div class="hero__foot wrap g4">
     <p class="c1 small" data-lines data-manual>RUTE Møbelverksted<br>Lysvik, since 2009</p>
     <p class="c23 lead hero__lead" data-lines data-manual>Plain furniture for everyday homes, built by 26 people on the west coast and <strong>repaired free for ten years.</strong></p>
@@ -72,6 +112,15 @@ ${marquee(['Plain furniture', 4, 'for', 9, 'everyday homes', 14, 'made', 20, 'in
     </div>`,
     )
     .join('')}
+</section>
+
+<section class="shw wrap" aria-label="Details we care about">
+  <div class="shw__row" data-shw data-up>
+    ${showcase.slice(0, 3).map((t, i) => shwTile(t, i === 0)).join('')}
+  </div>
+  <div class="shw__row shw__row--b" data-shw data-up>
+    ${showcase.slice(3).map((t, i) => shwTile(t, i === 1)).join('')}
+  </div>
 </section>
 
 <section class="fall" data-fall aria-label="Furniture is a tool, and good tools last">
@@ -146,17 +195,18 @@ ${marquee(['Lysvik', 37, 'Fjellheim', 38, 'Havøy', 39, 'Free coffee', 42, 'Sit 
     const word = qs('.hero__fit', root);
     fitText(word, () => (innerWidth >= 1024 ? innerWidth * 0.66 : innerWidth - 32));
     fitText(qs('.hero__fit2', root), () => (innerWidth >= 1024 ? innerWidth * 0.44 : innerWidth * 0.62));
-    heroRoom = mountHeroRoom(qs('[data-hero]', root));
+    mountHeroSwitch(qs('[data-hero]', root));
 
     // Hero: image deepens and letters lift as you leave
     if (!env.reduced) {
       const hero = qs('[data-hero]', root);
-      ScrollTrigger.create({ trigger: hero, start: 'top top', end: 'bottom top', onUpdate: (st) => heroRoom?.setScroll(st.progress) });
+      gsap.to(qs('.hero__stage', hero), { scale: 1.08, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
       gsap.to(qs('.hero__veil', hero), { opacity: 0.75, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
       gsap.to(qs('.hero__word', hero), { yPercent: -45, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
       gsap.to(qs('.hero__rute', hero), { yPercent: 30, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
     }
 
+    showcaseRows(root);
     fallScene(root);
     filterCards(root);
     initAccordions(root);
@@ -167,15 +217,14 @@ ${marquee(['Lysvik', 37, 'Fjellheim', 38, 'Havøy', 39, 'Free coffee', 42, 'Sit 
 
   intro(root) {
     const hero = qs('[data-hero]', root);
-    const fig = qs('.hero__bg .ph', hero);
-    const img = qs('img', fig);
+    const stage = qs('.hero__stage', hero);
     if (!env.reduced) {
-      gsap.fromTo([fig, qs('.hero__room', hero)], { clipPath: 'inset(22% 22% 22% 22%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 2.2, ease: 'expo.out' });
-      gsap.fromTo(img, { scale: 1.3 }, { scale: 1, duration: 2.5, ease: 'expo.out' });
+      gsap.fromTo(stage, { clipPath: 'inset(22% 22% 22% 22%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 2.2, ease: 'expo.out' });
+      gsap.fromTo(qsa('.hero__img', stage), { scale: 1.3 }, { scale: 1, duration: 2.5, ease: 'expo.out' });
+      gsap.from(qsa('.hero__switch, .hero__hint', hero), { opacity: 0, y: 20, duration: 1.2, ease: 'expo.out', delay: 0.9, stagger: 0.1 });
     }
     playManual(hero);
     if (!env.reduced) gsap.from(qs('.hero__cta', hero), { opacity: 0, y: 40, duration: 1.4, ease: 'expo.out', delay: 0.7 });
-    heroRoom?.intro();
   },
 };
 

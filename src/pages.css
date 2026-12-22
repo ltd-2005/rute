@@ -63,7 +63,7 @@
 .acc__item.is-open { flex: 0 0 calc(50% - var(--gut) / 2); }
 .acc__media { position: absolute; inset: 0; }
 .acc__media .ph { position: absolute; inset: 0; }
-.acc__media img { inset: 0; height: 100%; transform: scale(1.08); transition: transform 1.4s var(--settle), filter 0.9s var(--quiet); }
+.acc__media img { inset: 0; height: 100%; transform: scale(1.12); transform-origin: 50% 50%; will-change: transform; transition: transform 0.9s var(--settle), filter 0.9s var(--quiet); }
 .acc__item.is-open .acc__media img { transform: scale(1); filter: none; }
 .acc__btn { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; padding: 14px; color: var(--bg); text-align: left; background: linear-gradient(180deg, rgba(28,28,26,.25), transparent 30%); }
 .acc__v { writing-mode: vertical-rl; transform: rotate(180deg); font-size: var(--fs-m); letter-spacing: -0.03em; transition: opacity 0.4s; }
@@ -144,9 +144,6 @@
 .text-col { font-size: var(--fs-b); line-height: 1.55; max-width: 60ch; }
 
 /* ================= Nested pages ================= */
-.phead__three { right: var(--mr); top: calc(150 * var(--s)); width: calc(420 * var(--s)); height: calc(460 * var(--s)); z-index: 3; }
-.phead__three--tall { height: calc(560 * var(--s)); }
-@media (max-width: 1023px) { .phead__three { position: relative; right: auto; top: auto; width: 100%; height: 300px; margin-top: 24px; } }
 
 .founders { align-items: end; row-gap: 32px; }
 .founders__text { display: grid; gap: 28px; }
@@ -292,7 +289,6 @@
 .pin i { width: 14px; height: 14px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 0 rgba(28,28,26,.25); transition: box-shadow .5s var(--settle); }
 .pin:hover i, .pin:focus-visible i { box-shadow: 0 0 0 10px rgba(28,28,26,.12); }
 .map__side { position: relative; display: grid; gap: 20px; align-content: end; }
-.map__three { position: relative; height: calc(420 * var(--s)); min-height: 260px; }
 .map { row-gap: 24px; }
 .shr__body { margin-top: calc(40 * var(--s)); align-items: start; row-gap: 24px; }
 .shr__info { display: grid; gap: 20px; justify-items: start; }
@@ -346,3 +342,23 @@
 /* one-line giant titles: never break inside a word */
 .phead__title, .next__t { display: block; white-space: nowrap; overflow: visible; }
 .next__a { grid-template-columns: minmax(0, 1fr) auto; }
+
+/* Photo showcase: bento rows where the focused tile grows and the rest give way */
+.shw { display: grid; gap: var(--gut); padding-block: calc(60 * var(--s)); }
+.shw__row { display: flex; gap: var(--gut); height: clamp(260px, 27vw, 460px); }
+.shw__t { position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; border-radius: 8px; background: var(--ground); cursor: pointer; outline-offset: 3px; transition: flex-grow 0.9s var(--settle); }
+.shw__t.is-on { flex-grow: 2.7; }
+.shw__m, .shw__m .ph { position: absolute; inset: 0; }
+.shw__m img { inset: 0; height: 100%; transform: scale(1.14); transform-origin: 50% 50%; will-change: transform; transition: transform 0.9s var(--settle); }
+.shw__t.is-on .shw__m img { transform: scale(1); }
+.shw__t::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, transparent 45%, rgba(20, 19, 17, 0.6)); }
+.shw__cap { position: absolute; z-index: 2; left: 14px; right: 14px; bottom: 14px; color: #f3f2ec; display: grid; gap: 6px; }
+.shw__n { margin: 0; font-size: var(--fs-s); font-weight: 500; letter-spacing: -0.02em; line-height: 1.1; }
+.shw__d { margin: 0; max-width: 34ch; opacity: 0; max-height: 0; overflow: hidden; transition: opacity 0.5s var(--quiet), max-height 0.9s var(--settle); }
+.shw__t.is-on .shw__d { opacity: 0.9; max-height: 6em; transition-delay: 0.15s, 0s; }
+@media (max-width: 767px) {
+  .shw__row { flex-direction: column; height: auto; }
+  .shw__t { flex: none; height: 120px; transition: height 0.9s var(--settle); }
+  .shw__t.is-on { height: 340px; }
+}
+@media (prefers-reduced-motion: reduce) { .shw__t, .shw__m img, .shw__d { transition-duration: 0.01s; } }

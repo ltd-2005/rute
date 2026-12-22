@@ -227,7 +227,6 @@ ${pageHead({ title: 'Showrooms', intro: 'Three rooms on the coast where you can 
     ${showrooms.map((s, i) => `<button class="pin" style="left:${s.x * 100}%;top:${s.y * 100}%" data-pin="${i}" aria-label="${s.name}"><i></i><span class="small">${s.name}</span></button>`).join('')}
   </div>
   <div class="c4 map__side">
-    <div class="three map__three" data-model="lamp" data-opts='{"rotY":0.3,"follow":0.6,"zoom":1.3}'></div>
     <p class="small">All three showrooms carry every chair and sofa. Tables and wardrobes are shown in at least two sizes.</p>
   </div>
 </section>

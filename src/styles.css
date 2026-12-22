@@ -275,10 +275,6 @@ em { font-style: normal; color: var(--oak); }
 @media (max-width: 1023px) { .phead { padding-top: 120px; } .phead__title { font-size: clamp(64px, 20vw, 180px); } .phead__row { margin-top: 32px; row-gap: 20px; } }
 
 /* 3D canvas holders */
-.three { position: absolute; pointer-events: none; }
-.three canvas { width: 100% !important; height: 100% !important; display: block; }
-.three-still { position: absolute; inset: 0; display: none; }
-.no-webgl .three-still { display: block; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }

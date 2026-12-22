@@ -1,4 +1,4 @@
-// Serves photos and 3D models from a local cache at once and refreshes a copy in the
+// Serves photos from a local cache at once and refreshes a copy in the
 // background when it is older than a day. HTML, JS and CSS are never touched, so a
 // deploy shows immediately. Bump CACHE when a file is replaced under the same name.
 const CACHE = 'rute-media-v1', DAY = 864e5;
@@ -8,7 +8,7 @@ self.addEventListener('activate', (e) => e.waitUntil(
 ));
 self.addEventListener('fetch', (e) => {
   const req = e.request; const url = new URL(req.url);
-  if (req.method !== 'GET' || url.origin !== location.origin || !/\/(images|models)\/.+\.(avif|webp|jpg|glb)$/.test(url.pathname) || req.headers.has('range')) return;
+  if (req.method !== 'GET' || url.origin !== location.origin || !/\/(images)\/.+\.(avif|webp|jpg)$/.test(url.pathname) || req.headers.has('range')) return;
   e.respondWith(caches.open(CACHE).then(async (cache) => {
     const hit = await cache.match(req, { ignoreVary: true, ignoreSearch: true });
     const refresh = () => fetch(req).then((res) => { if (res.ok && res.status === 200) cache.put(req, res.clone()); return res; });

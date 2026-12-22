@@ -56,13 +56,13 @@ The live photos also get the site's look: muted, slightly warm colour, lifted bl
 
 To rebuild the prompt file after changing the photo list or `BATCHES` in `src/data.ts`, run `npm run prompts`. The crops it lists come from `scripts/crops.txt`, measured on the built site.
 
-## Swapping in real 3D models
+## Hero before / after photos
 
-The sofa, stool, lamp and shelf are low-poly placeholders built in `src/three.ts`. To use a real model, put a `.glb` file in `public/models/` and name it in `MODEL_FILES` at the top of `src/three.ts`, for example `sofa: 'sofa.glb'`. The model is scaled to fit the same space and keeps the pointer, scroll and drag behaviour.
+The home hero is two matching photos of one room: `public/images/hero-after.jpg` (furnished) and `public/images/hero-before.jpg` (run-down, mostly empty). Both must be 16:9 with the same camera. Prompts are in `docs/hero-prompts.md`. A switch picks which one is shown, and hovering reveals the other one under the pointer.
 
 ## Notes
 
 - All copy, names and numbers live in `src/data.ts` and the page files in `src/pages/`.
 - Every action button is a decoy. "Add to basket" counts up the basket in the header for the visit, other buttons only animate, and the contact form sends nothing.
 - Two fonts: Schibsted Grotesk and IBM Plex Mono, self-hosted through @fontsource.
-- Motion: GSAP with ScrollTrigger, SplitText and Flip, Lenis smooth scroll, three.js. With reduced motion turned on, every animation shows its end state.
+- Motion: GSAP with ScrollTrigger, SplitText and Flip, Lenis smooth scroll. With reduced motion turned on, every animation shows its end state.

@@ -63,12 +63,7 @@ main { position: relative; isolation: isolate; overflow-x: clip; }
   background: #1c1c1a; opacity: var(--hto, 0);
   -webkit-mask: var(--ht-dots) 0 0 / 6px 6px; mask: var(--ht-dots) 0 0 / 6px 6px;
 }
-.hero__ht {
-  position: absolute; left: 0; right: 0; bottom: 0; height: 600px; max-height: 70%; pointer-events: none; background: #1c1c1a; opacity: 0.24;
-  -webkit-mask: var(--ht-ramp) 0 100% / 240px 600px repeat-x; mask: var(--ht-ramp) 0 100% / 240px 600px repeat-x;
-}
 .hero__bg { overflow: hidden; }
-.hero__pan { position: absolute; inset: -24px; }
 
 /* 3D holders and all shadows: solid, never blurred */
 .spot i, .pin i { box-shadow: none !important; }
@@ -186,12 +181,7 @@ html::-webkit-scrollbar { display: none; }
   .hero__rute { right: 16px; bottom: 170px; }
 }
 
-/* Hero v3: no dotted floor, a pool of light behind the couch, HVERDAG tucked in close */
-.hero__light {
-  position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(42% 46% at 52% 56%, rgba(255, 244, 226, 0.38), rgba(255, 244, 226, 0.12) 45%, transparent 72%);
-  mix-blend-mode: screen;
-}
+/* Hero: HVERDAG tucked in close */
 .hero__veil { background: linear-gradient(180deg, rgba(20,19,17,.36) 0%, rgba(20,19,17,.32) 24%, rgba(20,19,17,.08) 50%, rgba(20,19,17,.1) 62%, rgba(20,19,17,.46) 100%); }
 .hero__word { top: calc(205 * var(--s)); }
 @media (max-width: 1023px) {
@@ -226,15 +216,29 @@ html::-webkit-scrollbar { display: none; }
   padding: 0.2em 0.14em; margin: -0.2em -0.14em;
 }
 
-/* Hero room: modelled room behind HVERDAG, couch between HVERDAG and RUTE */
-/* baked once, 12% larger than the hero; only shifted and scaled as the camera drifts (grade baked in) */
-.hero__room { position: absolute; left: -6%; top: -6%; width: 112%; height: 112%; z-index: 0; opacity: 0; transition: opacity 1.2s var(--quiet); transform-origin: 0 0; will-change: transform; }
-.hero__room.is-in { opacity: 1; }
-.hero__dt { z-index: 1; opacity: 0.26; }
-.hero__fg { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
-.hero__couch { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 0.9s var(--quiet); }
-.hero__couch.is-in { opacity: 1; }
 @media (max-width: 600px) {
   .hero__word { top: 29svh; }
   .hero__rute { bottom: 290px; }
+}
+
+/* ---------- Hero: before / after photos ---------- */
+.hero__bg { --x: 50%; --y: 50%; --r: 0px; }
+.hero__stage { position: absolute; inset: 0; will-change: transform; transform-origin: 50% 40%; }
+.hero__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; user-select: none; }
+.hero[data-state='after'] .hero__img--after, .hero[data-state='before'] .hero__img--before { z-index: 1; }
+.hero[data-state='after'] .hero__img--before, .hero[data-state='before'] .hero__img--after {
+  z-index: 2; -webkit-clip-path: circle(var(--r) at var(--x) var(--y)); clip-path: circle(var(--r) at var(--x) var(--y));
+}
+.hero__veil { z-index: 3; }
+.hero__switch {
+  position: absolute; z-index: 6; right: var(--mr); top: calc(130 * var(--s)); display: grid; grid-template-columns: 1fr 1fr;
+  padding: 3px; border-radius: 6px; border: 1px solid rgba(243, 242, 236, 0.55); background: rgba(28, 28, 26, 0.35);
+}
+.hero__thumb { position: absolute; left: 3px; top: 3px; bottom: 3px; width: calc(50% - 3px); border-radius: 4px; background: #f3f2ec; transition: transform 0.6s var(--settle); }
+.hero__opt { position: relative; z-index: 1; padding: 9px 20px; min-width: 88px; font: inherit; font-size: var(--fs-s, 14px); color: #f3f2ec; background: none; border: 0; border-radius: 4px; cursor: pointer; transition: color 0.3s var(--quiet); }
+.hero__opt[aria-pressed='true'] { color: #1c1c1a; }
+.hero__hint { position: absolute; z-index: 6; right: var(--mr); top: calc(130 * var(--s) + 56px); margin: 0; font-size: 12px; color: #f3f2ec; opacity: 0.85; pointer-events: none; }
+@media (max-width: 1023px) {
+  .hero__switch { top: 96px; right: 16px; }
+  .hero__hint { top: 150px; right: 16px; }
 }

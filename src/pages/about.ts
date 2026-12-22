@@ -8,7 +8,6 @@ import type { Page } from './types';
 
 const introHead = (root: HTMLElement) => {
   playManual(qs('[data-phead]', root));
-  qsa<HTMLElement & { _intro?: () => void }>('[data-model][data-manual]', root).forEach((m) => setTimeout(() => m._intro?.(), 400));
 };
 
 const numbersRow = () => `<div class="g4 nums">
@@ -109,7 +108,6 @@ export const workshop: Page = {
     <p class="c12 lead" data-lines data-manual>Every piece is cut, joined and oiled <strong>in one building</strong> on Kaivegen, two minutes from the water.</p>
     <p class="c4 small" data-lines data-manual>Open for visits on the first Saturday of the month, 11:00-14:00.</p>
   </div>
-  <div class="three phead__three" data-model="stool" data-manual data-opts='{"rotY":0.4,"follow":0.8,"zoom":1.4,"autoSpin":0.15}'></div>
 </section>
 <section class="section wrap proc" data-proc aria-label="How a piece is made">
   <div class="g4">

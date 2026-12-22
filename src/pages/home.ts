@@ -51,20 +51,21 @@ export const home: Page = {
   word: 'Lysvik',
   render() {
     return `
-<section class="hero" data-hero data-state="after" aria-label="Introduction">
+<section class="hero" data-hero data-state="before" aria-label="Introduction">
   <div class="hero__bg">
     <div class="hero__stage">
-      <img class="hero__img hero__img--after" src="${base}images/hero-after.jpg" alt="A bright, fully furnished living room with a green wool sofa, oak floor and shelves" width="1920" height="1080" decoding="async" fetchpriority="high" draggable="false" />
-      <img class="hero__img hero__img--before" src="${base}images/hero-before.jpg" alt="The same room before renovation: bare, stained walls, a worn floor and almost no furniture" width="1920" height="1080" decoding="async" fetchpriority="high" draggable="false" />
+      <img class="hero__img hero__img--before" src="${base}images/hero-before.webp" alt="A bare room before renovation: stained walls, a worn floor and almost no furniture" width="2688" height="1512" decoding="async" fetchpriority="high" draggable="false" />
+      <img class="hero__img hero__img--after" src="${base}images/hero-after.webp" alt="The same room after renovation: bright, furnished and calm" width="2688" height="1512" decoding="async" fetchpriority="high" draggable="false" />
+      <canvas class="hero__canvas" data-mask="${base}images/hero-mask.png" aria-hidden="true"></canvas>
     </div>
     <div class="hero__veil"></div>
   </div>
   <div class="hero__switch" role="group" aria-label="Show the room before or after renovation">
     <i class="hero__thumb" aria-hidden="true"></i>
-    <button type="button" class="hero__opt" data-state-btn="before" aria-pressed="false">Before</button>
-    <button type="button" class="hero__opt" data-state-btn="after" aria-pressed="true">After</button>
+    <button type="button" class="hero__opt" data-state-btn="before" aria-pressed="true">Before</button>
+    <button type="button" class="hero__opt" data-state-btn="after" aria-pressed="false">After</button>
   </div>
-  <p class="hero__hint mono" aria-hidden="true"><span data-hint>Hover to see it before</span></p>
+  <p class="hero__hint mono" aria-hidden="true"><span data-hint>Hover to see it after</span></p>
   <h1 class="hero__word"><span class="sr">RUTE, everyday furniture from Lysvik</span><span class="hero__fit" data-chars data-manual aria-hidden="true">HVERDAG</span></h1>
   <p class="hero__rute" aria-hidden="true"><span class="hero__fit2" data-chars data-manual>RUTE</span></p>
   <div class="hero__foot wrap g4">
@@ -220,7 +221,7 @@ ${marquee(['Lysvik', 37, 'Fjellheim', 38, 'Havøy', 39, 'Free coffee', 42, 'Sit 
     const stage = qs('.hero__stage', hero);
     if (!env.reduced) {
       gsap.fromTo(stage, { clipPath: 'inset(22% 22% 22% 22%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 2.2, ease: 'expo.out' });
-      gsap.fromTo(qsa('.hero__img', stage), { scale: 1.3 }, { scale: 1, duration: 2.5, ease: 'expo.out' });
+      gsap.fromTo(qs('.hero__bg', hero), { scale: 1.3 }, { scale: 1, duration: 2.5, ease: 'expo.out' });
       gsap.from(qsa('.hero__switch, .hero__hint', hero), { opacity: 0, y: 20, duration: 1.2, ease: 'expo.out', delay: 0.9, stagger: 0.1 });
     }
     playManual(hero);

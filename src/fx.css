@@ -222,13 +222,12 @@ html::-webkit-scrollbar { display: none; }
 }
 
 /* ---------- Hero: before / after photos ---------- */
-.hero__bg { --x: 50%; --y: 50%; --r: 0px; }
 .hero__stage { position: absolute; inset: 0; will-change: transform; transform-origin: 50% 40%; }
-.hero__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; user-select: none; }
-.hero[data-state='after'] .hero__img--after, .hero[data-state='before'] .hero__img--before { z-index: 1; }
-.hero[data-state='after'] .hero__img--before, .hero[data-state='before'] .hero__img--after {
-  z-index: 2; -webkit-clip-path: circle(var(--r) at var(--x) var(--y)); clip-path: circle(var(--r) at var(--x) var(--y));
-}
+.hero__img, .hero__canvas { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; }
+.hero__img { object-fit: cover; object-position: 50% 45%; }
+.hero[data-state='before'] .hero__img--after, .hero[data-state='after'] .hero__img--before { visibility: hidden; }
+.hero__canvas { z-index: 2; opacity: 0; }
+.hero__canvas.is-on { opacity: 1; }
 .hero__veil { z-index: 3; }
 .hero__switch {
   position: absolute; z-index: 6; right: var(--mr); top: calc(130 * var(--s)); display: grid; grid-template-columns: 1fr 1fr;

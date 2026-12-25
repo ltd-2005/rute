@@ -1,4 +1,5 @@
 import { marquee } from '../fx';
+import { productHref } from '../data';
 import type { Product, Room, Story } from '../data';
 import { ph, btn, link, qs, qsa, arrow } from '../lib';
 import { gsap, ScrollTrigger, Flip, SplitText, env } from '../motion';
@@ -109,10 +110,10 @@ export function productCards(list: Product[], max = 8) {
     .slice(0, max)
     .map(
       (p) => `<article class="card keep-half" data-kind="${p.kind}" data-up>
-      <a class="card__media" href="product.html" data-cursor="View" aria-label="${p.name}, ${p.price} kr">
+      <a class="card__media" href="${productHref(p)}" data-cursor="View" aria-label="${p.name}, ${p.price} kr">
         ${ph(p.img, { ratio: '4/5', r: 'up', par: 0 })}
       </a>
-      <div class="card__meta small"><a class="u" href="product.html">${p.name}</a><span>${p.price} kr</span></div>
+      <div class="card__meta small"><a class="u" href="${productHref(p)}">${p.name}</a><span>${p.price} kr</span></div>
       <p class="card__more mono"><span>${p.dims}</span><span>${p.material}</span></p>
       ${btn('Add to basket', { decoy: 'add', cls: 'card__add' })}
     </article>`,

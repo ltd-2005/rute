@@ -110,7 +110,7 @@ export const menu = [
   { n: '01', label: 'Our story', href: 'story.html' },
   { n: '02', label: 'Workshop', href: 'workshop.html' },
   { n: '03', label: 'Collections', href: 'collections.html' },
-  { n: '04', label: 'Ask chair', href: 'product.html' },
+  { n: '04', label: 'Ask chair', href: 'product.html?p=ask-dining-chair' },
   { n: '05', label: 'Rooms', href: 'rooms.html' },
   { n: '06', label: 'Journal', href: 'journal.html' },
   { n: '07', label: 'Services', href: 'services.html' },
@@ -254,3 +254,10 @@ export const faq = [
   { q: 'What does the ten-year repair cover?', a: '<strong>Joints, seats, drawers, hinges and the finish.</strong> It does not cover burns or damage from moving it yourself, but we will still quote a fair price.' },
   { q: 'Do you buy back old RUTE furniture?', a: 'We take back any RUTE piece, repair it and sell it in the Havøy showroom. You get <strong>a credit of 30%</strong> of what you paid.' },
 ];
+
+/** URL slug of a product, e.g. "Ask dining chair" becomes "ask-dining-chair". */
+export const slugOf = (name: string) =>
+  name.toLowerCase().replace(/ø/g, 'o').replace(/å/g, 'a').replace(/æ/g, 'ae').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+/** Address of a product page. All 12 products share product.html and pick their content from ?p=. */
+export const productHref = (p: Product | string) => `product.html?p=${slugOf(typeof p === 'string' ? p : p.name)}`;

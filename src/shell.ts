@@ -95,9 +95,9 @@ export function runIntro(onReveal: () => void) {
 }
 
 function labelFor(href: string): string {
-  const file = href.split('/').pop()?.split('#')[0] || 'index.html';
+  const file = href.split('/').pop()?.split('#')[0].split('?')[0] || 'index.html';
   if (file === 'index.html' || file === '') return 'RUTE';
-  return menu.find((m) => m.href === file)?.label || 'RUTE';
+  return menu.find((m) => m.href.split('?')[0] === file)?.label || 'RUTE';
 }
 
 export function initTransitions() {
@@ -106,7 +106,7 @@ export function initTransitions() {
     const a = (e.target as Element).closest<HTMLAnchorElement>('a[href]');
     if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || a.target) return;
     const href = a.getAttribute('href') || '';
-    if (!/\.html(#.*)?$/.test(href) || href.startsWith('http')) return;
+    if (!/\.html([?#].*)?$/.test(href) || href.startsWith('http')) return;
     e.preventDefault();
     const label = labelFor(href);
     if (env.reduced) {
@@ -244,7 +244,7 @@ export function initHeader() {
   // Mark the current page in the menu
   const here = location.pathname.split('/').pop() || 'index.html';
   qsa<HTMLAnchorElement>('.menu__list a').forEach((a) => {
-    if (a.getAttribute('href') === here) {
+    if (a.getAttribute('href')!.split('?')[0] === here) {
       a.setAttribute('aria-current', 'page');
       a.lastElementChild!.textContent = 'You are here';
     }

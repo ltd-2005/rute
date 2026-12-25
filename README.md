@@ -27,7 +27,7 @@ The built `dist/` folder is plain static files with relative paths, so it works 
 | story.html | Our story |
 | workshop.html | Workshop |
 | collections.html | Collections |
-| product.html | Product (Ask dining chair) |
+| product.html | Product page for all 12 products, chosen with `?p=<slug>` (for example `product.html?p=ull-armchair`) |
 | rooms.html | Rooms |
 | journal.html | Journal |
 | article.html | Journal story |

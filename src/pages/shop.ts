@@ -1,5 +1,6 @@
 // Collections, Product, Rooms
-import { collections, products, rooms } from '../data';
+import { collections, products, rooms, slugOf, productHref } from '../data';
+import { details } from '../product-detail';
 import { ph, qs, qsa, barRow, btn, link } from '../lib';
 import { gsap, env } from '../motion';
 import { pageHead, nextPage, productCards, filterCards, wipeTo } from './shared';
@@ -37,7 +38,7 @@ ${collections
   </section>`;
   })
   .join('')}
-${nextPage('Ask chair', 'product.html')}`,
+${nextPage('Ask chair', productHref('Ask dining chair'))}`,
   mount(root) {
     qsa<HTMLAnchorElement>('[data-jump]', root).forEach((a) =>
       a.addEventListener('click', (e) => {
@@ -51,47 +52,57 @@ ${nextPage('Ask chair', 'product.html')}`,
 };
 
 /* ---------------- Product ---------------- */
-const gallery = [13, 8, 2, 34];
-const specs = [
-  ['Dimensions', 'Width 46 cm, depth 52 cm, height 79 cm. Seat height 45 cm. Weight 4.2 kg. Stacks four high.'],
-  ['Materials', 'Solid ash from Telemark, oiled. Seat woven by hand from 92 metres of Danish paper cord, or upholstered in Havøy wool.'],
-  ['Care', 'Wipe with a damp cloth. Re-oil once a year with the tin we send you. Paper cord can be vacuumed.'],
-  ['Delivery', 'In stock in Lysvik. Delivered in 5-10 working days from 490 kr, or collect it free from any showroom.'],
-];
+// One page, twelve products: product.html?p=<slug> picks the content.
+const current = () => {
+  const slug = new URLSearchParams(location.search).get('p');
+  return products.find((p) => slugOf(p.name) === slug) ?? products[0];
+};
+const kr = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+const num = (s: string) => Number(s.replace(/\s/g, ''));
 
 export const product: Page = {
-  word: 'Ask',
-  render: () => `
-<section class="pdp wrap g4" data-pdp>
+  get word() {
+    return current().collection;
+  },
+  render: () => {
+    const p = current();
+    const d = details[p.name];
+    const idx = products.indexOf(p);
+    const next = products[(idx + 1) % products.length];
+    const col = collections.find((c) => c.name === p.collection)!;
+    const related = d.related.map((n) => products.find((x) => x.name === n)!).filter(Boolean);
+    document.title = `${p.name}, RUTE`;
+    document.querySelector('meta[name="description"]')?.setAttribute('content', `${d.tagline} ${p.material}. ${p.price} kr.`);
+    return `
+<section class="pdp wrap g4" data-pdp data-base="${num(p.price)}">
   <div class="c12 pdp__gal">
-    <div class="pdp__main" data-cursor="Drag the 3D view below">${ph(gallery[0], { cls: 'ph--fill', r: 'up', par: 0, eager: true })}</div>
+    <div class="pdp__main">${ph(d.gallery[0], { cls: 'ph--fill', r: 'up', par: 0, eager: true })}</div>
     <div class="pdp__thumbs" role="tablist" aria-label="Pictures">
-      ${gallery.map((n, i) => `<button class="pdp__th${i === 0 ? ' is-on' : ''}" role="tab" aria-selected="${i === 0}" data-n="${n}" data-i="${i}">${ph(n, { ratio: '1/1', r: 'none', par: 0, ripple: false })}</button>`).join('')}
+      ${d.gallery.map((n, i) => `<button class="pdp__th${i === 0 ? ' is-on' : ''}" role="tab" aria-selected="${i === 0}" data-n="${n}" data-i="${i}">${ph(n, { ratio: '1/1', r: 'none', par: 0, ripple: false })}</button>`).join('')}
     </div>
   </div>
   <div class="c34 pdp__info">
-    <h1 class="h-xl pdp__name" data-chars data-manual>Ask dining chair</h1>
-    <p class="lead" data-lines data-manual>2 450 kr</p>
-    <p class="small mute" data-lines data-manual>Seating, from the ${link('Ask collection', 'collections.html#ask')}</p>
-    <p class="text-col" data-lines data-manual>A light, stackable dining chair with a steam-bent back rail. Drawn by Ingrid Aasheim in 2013, sold since 2017, and <strong>still the thing people come in for.</strong></p>
-    <div class="pdp__opt" data-up>
-      <p class="small">Wood</p>
-      <div class="chips chips--l" role="radiogroup" aria-label="Wood">
-        <button class="chip is-on" role="radio" aria-checked="true" data-opt>Ash</button><button class="chip" role="radio" aria-checked="false" data-opt>Oak, +600 kr</button><button class="chip" role="radio" aria-checked="false" data-opt>Black ash, +300 kr</button>
+    <h1 class="h-xl pdp__name" data-chars data-manual>${p.name}</h1>
+    <p class="lead pdp__price" data-up><span data-price>${p.price}</span> kr</p>
+    <p class="small mute" data-lines data-manual>${p.kind}, from the ${link(`${p.collection} collection`, `collections.html#${p.collection.toLowerCase()}`)} · ${d.stock}</p>
+    <p class="lead pdp__tag" data-lines data-manual>${d.tagline}</p>
+    <div class="text-col" data-lines data-manual>${d.intro.map((t) => `<p>${t}</p>`).join('')}</div>
+    ${d.options
+      .map(
+        (o) => `<div class="pdp__opt" data-up>
+      <p class="small">${o.label}</p>
+      <div class="chips chips--l" role="radiogroup" aria-label="${o.label}">
+        ${o.choices.map((c, i) => `<button class="chip${i === 0 ? ' is-on' : ''}" role="radio" aria-checked="${i === 0}" data-opt data-delta="${c.delta}">${c.name}${c.delta > 0 ? `, +${kr(c.delta)} kr` : c.delta < 0 ? `, −${kr(-c.delta)} kr` : ''}</button>`).join('')}
       </div>
-    </div>
-    <div class="pdp__opt" data-up>
-      <p class="small">Seat</p>
-      <div class="chips chips--l" role="radiogroup" aria-label="Seat">
-        <button class="chip is-on" role="radio" aria-checked="true" data-opt>Paper cord</button><button class="chip" role="radio" aria-checked="false" data-opt>Havøy wool</button>
-      </div>
-    </div>
+    </div>`,
+      )
+      .join('')}
     <div class="pdp__buy" data-up>
       ${btn('Add to basket', { decoy: 'add', cls: 'btn--solid' })}
-      ${btn('Sit on one in a showroom', { href: 'showrooms.html' })}
+      ${btn('See it in a showroom', { href: 'showrooms.html' })}
     </div>
     <div class="spec" data-spec>
-      ${specs
+      ${d.panels
         .map(
           ([k, v], i) => `<div class="spec__i${i === 0 ? ' is-open' : ''}">
         <button class="spec__b small" aria-expanded="${i === 0}"><span>${k}</span><i class="spec__pm" aria-hidden="true"></i></button>
@@ -102,11 +113,35 @@ export const product: Page = {
     </div>
   </div>
 </section>
+<section class="section wrap" aria-label="Details">
+  <div class="g4">${barRow({ span: 'c14', n: '01', title: ['Details', 'Why it is built this way'], meta: `Drawn by ${d.designer}, ${d.year}` })}</div>
+  <ol class="g4 pd-feat">
+    ${d.highlights.map(([t, x], i) => `<li data-up><span class="mono mute">0${i + 1}</span><h3 class="pd-feat__t">${t}</h3><p class="small">${x}</p></li>`).join('')}
+  </ol>
+</section>
+<section class="section wrap" aria-label="In numbers">
+  <div class="g4">${barRow({ span: 'c14', n: '02', title: ['In numbers', p.material], meta: p.dims })}</div>
+  <dl class="pd-table">
+    ${d.table.map(([k, v]) => `<div data-up><dt class="small mute">${k}</dt><dd>${v}</dd></div>`).join('')}
+  </dl>
+</section>
+<section class="section wrap" aria-label="How it is made">
+  <div class="g4">${barRow({ span: 'c14', n: '03', title: ['How it is made', col.wood], meta: `${col.name} collection` })}</div>
+  <div class="g4 pd-make">
+    <div class="c12">${ph(d.made.img, { ratio: '4/5', r: 'inset', par: 0.1 })}</div>
+    <div class="c34 pd-make__t">
+      <h2 class="h-xl" data-chars>${d.made.title}</h2>
+      <div class="text-col" data-lines>${d.made.text.map((t) => `<p>${t}</p>`).join('')}</div>
+      <p class="small">${link('Visit the workshop', 'workshop.html')} · ${link(`More from ${col.name}`, `collections.html#${col.name.toLowerCase()}`)}</p>
+    </div>
+  </div>
+</section>
 <section class="section wrap" aria-label="Goes well with">
   <div class="g4 sec-head"><h2 class="c12 h-xl" data-chars>Goes with</h2></div>
-  <div class="cards g4">${productCards([products[4], products[1], products[11], products[6]], 4)}</div>
+  <div class="cards g4">${productCards(related, 4)}</div>
 </section>
-${nextPage('Rooms', 'rooms.html')}`,
+${nextPage(next.name, productHref(next))}`;
+  },
   mount(root) {
     const main = qs('.pdp__main', root);
     let cur = 0;
@@ -122,14 +157,19 @@ ${nextPage('Rooms', 'rooms.html')}`,
         cur = i;
       }),
     );
+    const pdp = qs('[data-pdp]', root);
+    const price = qs('[data-price]', root);
+    const base = Number(pdp.dataset.base);
+    const total = () => base + qsa('[role="radiogroup"]', root).reduce((s, g) => s + Number(qs('.is-on', g)?.dataset.delta ?? 0), 0);
     qsa('[role="radiogroup"]', root).forEach((g) =>
       qsa('[data-opt]', g).forEach((c) =>
-        c.addEventListener('click', () =>
+        c.addEventListener('click', () => {
           qsa('[data-opt]', g).forEach((o) => {
             o.classList.toggle('is-on', o === c);
             o.setAttribute('aria-checked', String(o === c));
-          }),
-        ),
+          });
+          price.textContent = kr(total());
+        }),
       ),
     );
     initSpecs(root);
@@ -189,13 +229,13 @@ ${rooms
       .map((s, k) => {
         const p = products.find((x) => x.name === r.items[k]);
         if (!p) return '';
-        return `<a class="spot" href="product.html" style="left:${s[0]}%;top:${s[1]}%" aria-label="${p.name}, ${p.price} kr"><i></i><span class="spot__tip small">${p.name}<br><span class="mute">${p.price} kr</span></span></a>`;
+        return `<a class="spot" href="${productHref(p)}" style="left:${s[0]}%;top:${s[1]}%" aria-label="${p.name}, ${p.price} kr"><i></i><span class="spot__tip small">${p.name}<br><span class="mute">${p.price} kr</span></span></a>`;
       })
       .join('')}
   </div>
   <div class="g4 room__txt">
     <h2 class="c12 h-xl" data-chars>${r.name}</h2>
-    <div class="c34"><p class="lead" data-lines>${r.text}</p><ul class="small room__items">${r.items.map((it) => `<li data-up>${link(it, 'product.html')}</li>`).join('')}</ul></div>
+    <div class="c34"><p class="lead" data-lines>${r.text}</p><ul class="small room__items">${r.items.map((it) => `<li data-up>${link(it, productHref(it))}</li>`).join('')}</ul></div>
   </div>
 </section>`,
   )

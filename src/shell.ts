@@ -1,7 +1,7 @@
 import { gsap, ScrollTrigger, env, lenis, stopScroll, startScroll, S } from './motion';
 import { qs, qsa } from './lib';
 import { LOGO } from './chrome';
-import { menu } from './data';
+import { menu, products, slugOf } from './data';
 
 const html = document.documentElement;
 
@@ -97,6 +97,11 @@ export function runIntro(onReveal: () => void) {
 function labelFor(href: string): string {
   const file = href.split('/').pop()?.split('#')[0].split('?')[0] || 'index.html';
   if (file === 'index.html' || file === '') return 'RUTE';
+  if (file === 'product.html') {
+    const slug = new URLSearchParams(href.split('#')[0].split('?')[1] ?? '').get('p');
+    const hit = products.find((x) => slugOf(x.name) === slug);
+    if (hit) return hit.name;
+  }
   return menu.find((m) => m.href.split('?')[0] === file)?.label || 'RUTE';
 }
 
@@ -242,9 +247,9 @@ export function initHeader() {
     }
   });
   // Mark the current page in the menu
-  const here = location.pathname.split('/').pop() || 'index.html';
+  const here = (location.pathname.split('/').pop() || 'index.html') + location.search;
   qsa<HTMLAnchorElement>('.menu__list a').forEach((a) => {
-    if (a.getAttribute('href')!.split('?')[0] === here) {
+    if (a.getAttribute('href') === here) {
       a.setAttribute('aria-current', 'page');
       a.lastElementChild!.textContent = 'You are here';
     }

@@ -1,6 +1,6 @@
 // Round 2 effects: textures and halftone, the always-on scrollbar,
 // marquees, cursor and scroll parallax, kinetic type and the footer stage.
-import { gsap, ScrollTrigger, env, lenis } from './motion';
+import { gsap, ScrollTrigger, env, lenis, scrollHooks } from './motion';
 import { BASE, qs, qsa, picture } from './lib';
 
 const root = document.documentElement;
@@ -76,12 +76,16 @@ export function initScrollbar() {
     thumb.style.height = `${th}px`;
     update();
   };
+  let lastY = -1;
   const update = () => {
     const max = Math.max(1, H - vh);
-    const y = Math.min(1, Math.max(0, scrollY / max)) * (vh - th);
+    const y = Math.round(Math.min(1, Math.max(0, (lenis ? lenis.animatedScroll : scrollY) / max)) * (vh - th) * 10) / 10;
+    if (y === lastY) return;
+    lastY = y;
     thumb.style.transform = `translate3d(0,${y}px,0)`;
   };
   window.addEventListener('scroll', update, { passive: true });
+  scrollHooks.add(update);
   window.addEventListener('resize', measure);
   new ResizeObserver(measure).observe(document.body);
   measure();

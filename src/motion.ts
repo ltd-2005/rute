@@ -7,7 +7,6 @@ import Lenis from 'lenis';
 import { qs, qsa } from './lib';
 
 gsap.registerPlugin(ScrollTrigger, SplitText, Flip, CustomEase);
-gsap.config({ force3D: true });
 ScrollTrigger.config({ ignoreMobileResize: true });
 
 // Timings measured from the reference (see the study doc).
@@ -42,12 +41,19 @@ export const env = {
 export const S = () => Math.min(window.innerWidth, 2400) / 1440;
 
 export let lenis: Lenis | null = null;
+/** Things that must hear every scroll, including the glide (the native event is stopped while Lenis glides). */
+export const scrollHooks = new Set<() => void>();
 
 export function initScroll() {
   if (env.reduced) return;
   lenis = new Lenis({ lerp: 0.1, smoothWheel: true, wheelMultiplier: 1 });
-  lenis.on('scroll', ScrollTrigger.update);
-  gsap.ticker.add((t) => lenis!.raf(t * 1000));
+  // One scroll pass per frame: Lenis moves first on the ticker, and while it glides the browser's own
+  // scroll event (which reports the same movement) is stopped, so ScrollTrigger updates once, not twice.
+  lenis.on('scroll', () => { ScrollTrigger.update(); scrollHooks.forEach((f) => f()); });
+  gsap.ticker.add((t) => lenis!.raf(t * 1000), false, true);
+  document.addEventListener('scroll', (e) => {
+    if (e.target === document && lenis && lenis.isScrolling === 'smooth') e.stopImmediatePropagation();
+  }, { capture: true, passive: true });
   gsap.ticker.lagSmoothing(0);
 }
 export const stopScroll = () => lenis?.stop();

@@ -22,10 +22,17 @@ app.innerHTML = `${before}<main id="main" tabindex="-1">${page.render()}</main>$
 const main = document.getElementById('main')!;
 primePhotos(app);
 
+// give the browser a turn between start-up stages, so the welcome animation never freezes behind one long task
+const yieldNow = (): Promise<void> => {
+  const sch = (globalThis as { scheduler?: { yield?: () => Promise<void> } }).scheduler;
+  return sch?.yield ? sch.yield() : new Promise((r) => setTimeout(r, 0));
+};
+
 async function boot() {
   await Promise.race([document.fonts?.ready, new Promise((r) => setTimeout(r, 2500))]);
   html.classList.add('ready');
   initTextures();
+  await yieldNow();
   initScroll();
   initScrollbar();
   initGridlines();
@@ -36,13 +43,16 @@ async function boot() {
   initDecoys();
   capFit([...main.querySelectorAll<HTMLElement>(".phead__title, .next__t, [data-capfit]")]);
   initDecos(main);
+  await yieldNow();
   page.mount?.(main);
+  await yieldNow();
   initMarquees(main);
   initFooterStage();
   initKinetic(main);
   initCursorParallax();
   initRail();
   initEndExit();
+  await yieldNow();
   ScrollTrigger.refresh();
   runIntro(() => {
     reveals(document);
